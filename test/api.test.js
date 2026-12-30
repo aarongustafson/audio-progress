@@ -33,6 +33,18 @@ describe('published API', () => {
 				'--audio-progress-playhead-width',
 			]),
 		);
+		expect(component.cssProperties).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					name: '--audio-progress-mark-color',
+					default: 'LinkText',
+				}),
+				expect.objectContaining({
+					name: '--audio-progress-highlight-color',
+					default: 'color-mix(in srgb, Mark 33%, transparent)',
+				}),
+			]),
+		);
 		expect(Object.keys(entry).sort()).toEqual([
 			'AudioProgressElement',
 			'clearWaveformCache',

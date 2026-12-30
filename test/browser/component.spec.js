@@ -495,6 +495,67 @@ test('discards late results for a replaced source and disconnects without duplic
 	await expect(page.getByRole('progressbar')).toHaveCount(1);
 });
 
+test('uses system colors for default marks and translucent highlights', async ({
+	page,
+}) => {
+	await serve(page);
+	const component = page.locator('audio-progress');
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	for (const scheme of ['light', 'dark']) {
+		const colors = await component.evaluate((element, colorScheme) => {
+			element.style.colorScheme = colorScheme;
+			element.addMark({ time: 1 });
+			element.addHighlight({ start: 1.2, end: 1.5 });
+			element.refresh();
+
+			const probe = document.createElement('span');
+			element.append(probe);
+			const systemColor = (name) => {
+				probe.style.color = name;
+				return getComputedStyle(probe).color;
+			};
+			const expected = document.createElement('canvas').getContext('2d');
+			expected.fillStyle = systemColor('Canvas');
+			expected.fillRect(0, 0, 1, 1);
+			expected.globalAlpha = 0.33;
+			expected.fillStyle = systemColor('Mark');
+			expected.fillRect(0, 0, 1, 1);
+			const highlight = [...expected.getImageData(0, 0, 1, 1).data];
+			expected.globalAlpha = 1;
+			expected.fillStyle = systemColor('LinkText');
+			expected.fillRect(0, 0, 1, 1);
+			const mark = [...expected.getImageData(0, 0, 1, 1).data];
+			probe.remove();
+			const sample = (canvas, fraction) => [
+				...canvas
+					.getContext('2d')
+					.getImageData(Math.floor(canvas.width * fraction), 0, 1, 1)
+					.data,
+			];
+			return {
+				mark,
+				highlight,
+				actualMark: sample(
+					element.querySelector('[data-audio-progress-marks]'),
+					0.501,
+				),
+				actualHighlight: sample(element.querySelector('canvas'), 0.95),
+			};
+		}, scheme);
+		expect(colors.actualMark).toEqual(colors.mark);
+		for (let channel = 0; channel < 4; channel++)
+			expect(
+				Math.abs(
+					colors.actualHighlight[channel] - colors.highlight[channel],
+				),
+			).toBeLessThanOrEqual(1);
+		await component.evaluate((element) => {
+			element.removeAllMarks();
+			element.removeHighlight();
+		});
+	}
+});
+
 test('draws marks and a trimmed highlight, and describes them', async ({
 	page,
 }) => {

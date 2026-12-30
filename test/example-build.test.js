@@ -216,6 +216,21 @@ it('orders the main walkthrough from default through local audio', async () => {
 	).toBe('Style the waveform');
 });
 
+it('shows the controls and setup used by the marks example', async () => {
+	const root = await fixture();
+	const outputs = await buildExamples({ cwd: root, write: false });
+	const template = document.createElement('template');
+	template.innerHTML = outputs.get('demo/index.html');
+	const code = template.content.querySelector(
+		'#marks-and-highlight pre code',
+	).textContent;
+	expect(code).toContain('data-add-mark');
+	expect(code).toContain('data-remove-marks');
+	expect(code).toContain('function mount(root)');
+	expect(code).toContain("root.querySelector('audio-progress')");
+	expect(code).toContain('mount(document)');
+});
+
 it('preserves grouped examples in the top-level styled walkthrough order', async () => {
 	const root = await fixture();
 	const path = join(root, 'examples/index.json');

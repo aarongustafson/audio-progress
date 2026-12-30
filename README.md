@@ -17,7 +17,7 @@ The waveform is read-only; the player handles playback and seeking.
 
 ## Installation
 
-Once the package is published, install it:
+Install the package:
 
 ```sh
 npm install @aarongustafson/audio-progress
@@ -141,7 +141,7 @@ component:
 
 ```html
 <script type="application/json" data-audio-progress-config>
-  { "markAddedMessage": "Marca {label} añadida en {time}" }
+  { "mark-added-message": "Marca {label} añadida en {time}" }
 </script>
 ```
 
@@ -155,20 +155,20 @@ The component defaults to a height of 5rem and renders inline. You can set the
 component’s width using CSS. Use these custom properties to control the waveform
 and the height of the display:
 
-| Property                           | Default                |
-| ---------------------------------- | ---------------------- |
-| `--audio-progress-color`           | `CanvasText`           |
-| `--audio-progress-background`      | `Canvas`               |
-| `--audio-progress-played-color`    | `#007ac2`              |
-| `--audio-progress-playhead-color`  | `LinkText`             |
-| `--audio-progress-bar-width`       | `3px`                  |
-| `--audio-progress-bar-gap`         | `2px`                  |
-| `--audio-progress-bar-radius`      | `0px`                  |
-| `--audio-progress-playhead-width`  | `2px`                  |
-| `--audio-progress-height`          | `5rem`                 |
-| `--audio-progress-mark-color`      | `#c2410c`              |
-| `--audio-progress-mark-width`      | `2px`                  |
-| `--audio-progress-highlight-color` | `rgb(255 176 0 / 35%)` |
+| Property                           | Default                                     |
+| ---------------------------------- | ------------------------------------------- |
+| `--audio-progress-color`           | `CanvasText`                                |
+| `--audio-progress-background`      | `Canvas`                                    |
+| `--audio-progress-played-color`    | `#007ac2`                                   |
+| `--audio-progress-playhead-color`  | `LinkText`                                  |
+| `--audio-progress-bar-width`       | `3px`                                       |
+| `--audio-progress-bar-gap`         | `2px`                                       |
+| `--audio-progress-bar-radius`      | `0px`                                       |
+| `--audio-progress-playhead-width`  | `2px`                                       |
+| `--audio-progress-height`          | `5rem`                                      |
+| `--audio-progress-mark-color`      | `LinkText`                                  |
+| `--audio-progress-mark-width`      | `2px`                                       |
+| `--audio-progress-highlight-color` | `color-mix(in srgb, Mark 33%, transparent)` |
 
 A `color` on an individual mark or highlight overrides these. In forced-colors
 mode, marks use the system highlight color and the highlight is shown as two
@@ -212,8 +212,10 @@ player.removeHighlight();
 ```
 
 Invalid values throw a `TypeError`. `removeMark()` and `removeHighlight()`
-return `false` when there’s nothing to remove. after adding or replacing the referenced `<audio>`
-element, after changing theme styles without a resize, or to retry failed analysis.
+return `false` when there’s nothing to remove.
+
+Call `refresh()` after adding or replacing the referenced `<audio>` element,
+after changing theme styles without a resize, or to retry failed analysis.
 Source, range, size, and system theme changes update automatically.
 
 These events both bubble and cross shadow boundaries; neither is cancelable:

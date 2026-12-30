@@ -361,7 +361,7 @@
 						},
 						{
 							"name": "--audio-progress-mark-color",
-							"default": "#c2410c",
+							"default": "LinkText",
 							"description": "Mark line color."
 						},
 						{
@@ -371,7 +371,7 @@
 						},
 						{
 							"name": "--audio-progress-highlight-color",
-							"default": "rgb(255 176 0 / 35%)",
+							"default": "color-mix(in srgb, Mark 33%, transparent)",
 							"description": "Highlight background."
 						}
 					]

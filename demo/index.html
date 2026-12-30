@@ -474,11 +474,29 @@ export function mount(root) {
   marks='[{ &quot;time&quot;: 2, &quot;label&quot;: &quot;Verse&quot; }]'
   highlight='{ &quot;start&quot;: 4, &quot;end&quot;: 6, &quot;label&quot;: &quot;Chorus&quot; }'
 &gt;&lt;/audio-progress&gt;</mark>
+&lt;p&gt;
+  &lt;button type=&quot;button&quot; data-add-mark disabled&gt;Mark this spot&lt;/button&gt;
+  &lt;button type=&quot;button&quot; data-remove-marks disabled&gt;Remove all marks&lt;/button&gt;
+&lt;/p&gt;
 
 &lt;script type="module"&gt;
-<mark>const addMark = () =&gt;</mark>
-<mark>  progress.addMark({ time: audio.currentTime, label: 'Favorite' });</mark>
-<mark>const removeMarks = () =&gt; progress.removeAllMarks();</mark>
+export function mount(root) {
+  const audio = root.querySelector('audio');
+  const progress = root.querySelector('audio-progress');
+  const add = root.querySelector('[data-add-mark]');
+  const remove = root.querySelector('[data-remove-marks]');
+<mark>  const addMark = () =&gt;</mark>
+<mark>    progress.addMark({ time: audio.currentTime, label: 'Favorite' });</mark>
+<mark>  const removeMarks = () =&gt; progress.removeAllMarks();</mark>
+  add.addEventListener('click', addMark);
+  remove.addEventListener('click', removeMarks);
+  add.disabled = remove.disabled = false;
+  return () =&gt; {
+    add.removeEventListener('click', addMark);
+    remove.removeEventListener('click', removeMarks);
+    add.disabled = remove.disabled = true;
+  };
+}
 <mark>mount(document);</mark>
 &lt;/script&gt;</code></pre>
 						</micro-lighter>

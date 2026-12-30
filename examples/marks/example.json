@@ -13,11 +13,10 @@
 		"behavior": { "file": "behavior.js", "export": "mount" }
 	},
 	"sources": [
-		{ "file": "example.html", "language": "html", "include": ["L1-L11"] },
+		{ "file": "example.html", "language": "html", "include": ["L1-L15"] },
 		{
 			"file": "behavior.js",
 			"language": "javascript",
-			"include": ["L6-L8"],
 			"highlight": ["L6-L8"]
 		}
 	]

@@ -67,9 +67,9 @@ const styles = `
  * @attr {string} mark-description-message - Template for each described mark, using {label} and {time}.
  * @attr {string} unlabeled-mark-label - Name for a mark without a label.
  * @attr {string} unlabeled-highlight-label - Name for a highlight without a label.
- * @cssprop [--audio-progress-mark-color=#c2410c] - Mark line color.
+ * @cssprop [--audio-progress-mark-color=LinkText] - Mark line color.
  * @cssprop [--audio-progress-mark-width=2px] - Mark line width.
- * @cssprop [--audio-progress-highlight-color=rgb(255 176 0 / 35%)] - Highlight background.
+ * @cssprop [--audio-progress-highlight-color=color-mix(in srgb, Mark 33%, transparent)] - Highlight background.
  * @fires audio-progress:load - Waveform data available, with { duration }.
  * @fires audio-progress:error - Observable failure, with { phase, error }.
  * @cssprop [--audio-progress-color=CanvasText] - Waveform color.
@@ -848,7 +848,7 @@ export class AudioProgressElement extends HTMLElement {
 		context.fillStyle = this._itemColor(
 			highlight.color,
 			'--audio-progress-highlight-color',
-			'rgb(255 176 0 / 35%)',
+			'color-mix(in srgb, Mark 33%, transparent)',
 		);
 		const { height } = this._canvas;
 		// A solid fill could hide the bars in forced colors, so draw edges.
@@ -869,7 +869,7 @@ export class AudioProgressElement extends HTMLElement {
 			context.fillStyle = this._itemColor(
 				color,
 				'--audio-progress-mark-color',
-				'#c2410c',
+				'LinkText',
 			);
 			context.fillRect(
 				Math.min(width - markWidth, this._position(time)),
