@@ -1,6 +1,6 @@
 {
 	"name": "@aarongustafson/audio-progress",
-	"version": "0.0.1",
+	"version": "1.0.0",
 	"description": "Displays audio playback progress over a waveform.",
 	"keywords": [
 		"html",
