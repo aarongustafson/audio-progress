@@ -1,0 +1,117 @@
+{
+	"name": "@aarongustafson/audio-progress",
+	"version": "0.0.1",
+	"description": "Displays audio playback progress over a waveform.",
+	"keywords": [
+		"html",
+		"custom element",
+		"web component"
+	],
+	"author": "Aaron Gustafson <aaron@easy-designs.net> (https://www.aaron-gustafson.com/)",
+	"license": "MIT",
+	"funding": {
+		"type": "github",
+		"url": "https://github.com/sponsors/aarongustafson"
+	},
+	"homepage": "https://github.com/aarongustafson/audio-progress#readme",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/aarongustafson/audio-progress.git"
+	},
+	"bugs": {
+		"url": "https://github.com/aarongustafson/audio-progress/issues"
+	},
+	"type": "module",
+	"main": "index.js",
+	"module": "audio-progress.js",
+	"customElements": "custom-elements.json",
+	"types": "audio-progress.d.ts",
+	"exports": {
+		".": {
+			"types": "./audio-progress.d.ts",
+			"import": "./index.js"
+		},
+		"./audio-progress.js": {
+			"types": "./audio-progress.d.ts",
+			"import": "./audio-progress.js"
+		},
+		"./define.js": {
+			"types": "./define.d.ts",
+			"import": "./define.js"
+		},
+		"./custom-elements.json": "./custom-elements.json",
+		"./examples/catalog.json": "./examples/catalog.json"
+	},
+	"files": [
+		"audio-progress.js",
+		"waveform.js",
+		"waveform-cache.js",
+		"audio-progress.d.ts",
+		"define.js",
+		"define.d.ts",
+		"index.js",
+		"custom-elements.json",
+		"examples/catalog.json",
+		"README.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=22.0.0"
+	},
+	"packageManager": "npm@12.2.3",
+	"scripts": {
+		"test": "vitest",
+		"test:ui": "vitest --ui",
+		"test:run": "vitest run",
+		"test:coverage": "vitest run --coverage",
+		"test:browser": "playwright test",
+		"test:types": "tsc --noEmit --strict --lib es2022,dom --module nodenext --target es2022 test/types.ts",
+		"lint": "npm run demo:check && npm run examples:check && npm run lint:eslint && npm run lint:prettier",
+		"demo:check": "node scripts/check-demo-shared.js",
+		"examples:build": "node scripts/build-examples.js",
+		"examples:check": "node scripts/build-examples.js --check",
+		"pages:build": "npm run examples:check && node scripts/build-pages.js",
+		"format": "npm run format:eslint && npm run format:prettier",
+		"lint:eslint": "eslint .",
+		"format:eslint": "eslint . --fix",
+		"lint:prettier": "prettier \"**/*.{js,ts,html,css,md,json}\" --check --ignore-path .gitignore",
+		"format:prettier": "prettier \"**/*.{js,ts,html,css,md,json}\" --write --ignore-path .gitignore",
+		"version": "node scripts/update-demo-versions.js && npm run examples:build -- --stage && git add examples/esm/registration.html",
+		"postversion": "git push --follow-tags"
+	},
+	"devDependencies": {
+		"@aarongustafson/tabbed-interface": "3.2.0",
+		"@open-wc/eslint-config": "^13.1.0",
+		"@playwright/test": "^1.65.0",
+		"@testing-library/dom": "^10.4.2",
+		"@testing-library/user-event": "^14.6.7",
+		"@vitest/coverage-v8": "^5.0.5",
+		"@vitest/ui": "^5.0.5",
+		"eslint": "^10.15.0",
+		"eslint-config-prettier": "^10.1.8",
+		"happy-dom": "^21.0.4",
+		"marked": "18.1.0",
+		"microlighter": "2.2.0",
+		"prettier": "^3.9.9",
+		"typescript": "^7.1.2",
+		"unbash": "^6.0.6",
+		"vitest": "^5.0.5",
+		"yaml": "^2.9.1"
+	},
+	"overrides": {
+		"eslint-plugin-html": {
+			".": "^8.2.1",
+			"htmlparser2": "^12.0.0"
+		},
+		"eslint-plugin-lit-a11y": {
+			"parse5@^7.0.0": "^8.1.1"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"allowScripts": {
+		"fsevents": false,
+		"unrs-resolver": false
+	}
+}

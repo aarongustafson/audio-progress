@@ -1,0 +1,322 @@
+{
+	"schemaVersion": "1.0.0",
+	"readme": "README.md",
+	"modules": [
+		{
+			"kind": "javascript-module",
+			"path": "audio-progress.js",
+			"declarations": [
+				{
+					"kind": "class",
+					"name": "AudioProgressElement",
+					"description": "Read-only playback progress and a shared, full-track waveform in light DOM.",
+					"superclass": { "name": "HTMLElement" },
+					"tagName": "audio-progress",
+					"customElement": true,
+					"attributes": [
+						{
+							"name": "for",
+							"fieldName": "htmlFor",
+							"type": { "text": "string" },
+							"description": "ID of the associated audio element."
+						},
+						{
+							"name": "start",
+							"fieldName": "start",
+							"type": { "text": "number" },
+							"default": "0",
+							"description": "Start of the displayed range in seconds; defaults to zero."
+						},
+						{
+							"name": "end",
+							"fieldName": "end",
+							"type": { "text": "number" },
+							"description": "End of the displayed range in seconds; defaults to duration."
+						},
+						{
+							"name": "label",
+							"fieldName": "label",
+							"type": { "text": "string" },
+							"default": "\"Playback position\"",
+							"description": "Accessible progress name; defaults to Playback position."
+						},
+						{
+							"name": "cache-key",
+							"fieldName": "cacheKey",
+							"type": { "text": "string" },
+							"description": "Stable identity for persistent local-file caching."
+						},
+						{
+							"name": "playhead",
+							"fieldName": "playhead",
+							"type": { "text": "boolean" },
+							"description": "Show a playhead instead of coloring played bars."
+						},
+						{
+							"name": "alignment",
+							"fieldName": "alignment",
+							"type": { "text": "'top' | 'middle' | 'bottom'" },
+							"default": "\"middle\"",
+							"description": "Align bars at the top, middle, or bottom; defaults to middle."
+						}
+					],
+					"members": [
+						{
+							"kind": "field",
+							"name": "htmlFor",
+							"attribute": "for",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored audio ID reference; null when absent."
+						},
+						{
+							"kind": "field",
+							"name": "start",
+							"attribute": "start",
+							"reflects": true,
+							"type": { "text": "number" },
+							"default": "0",
+							"description": "Displayed start in seconds; invalid authored numbers return NaN and report configuration errors."
+						},
+						{
+							"kind": "field",
+							"name": "end",
+							"attribute": "end",
+							"reflects": true,
+							"type": { "text": "number | null" },
+							"description": "Displayed end in seconds; null uses audio duration."
+						},
+						{
+							"kind": "field",
+							"name": "label",
+							"attribute": "label",
+							"reflects": true,
+							"type": { "text": "string" },
+							"default": "\"Playback position\"",
+							"description": "Authored progress name, or Playback position when absent."
+						},
+						{
+							"kind": "field",
+							"name": "cacheKey",
+							"attribute": "cache-key",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored stable audio identity; null when absent."
+						},
+						{
+							"kind": "field",
+							"name": "playhead",
+							"attribute": "playhead",
+							"reflects": true,
+							"type": { "text": "boolean" },
+							"default": "false",
+							"description": "Show a playhead instead of coloring played bars."
+						},
+						{
+							"kind": "field",
+							"name": "alignment",
+							"attribute": "alignment",
+							"reflects": true,
+							"type": { "text": "string" },
+							"default": "\"middle\"",
+							"description": "Align bars at the top, middle, or bottom; defaults to middle. Invalid values report a configuration error."
+						},
+						{
+							"kind": "field",
+							"name": "loading",
+							"readonly": true,
+							"type": { "text": "boolean" },
+							"default": "false",
+							"description": "Whether this instance is waiting for waveform data; false on disconnect."
+						},
+						{
+							"kind": "field",
+							"name": "waveformReady",
+							"readonly": true,
+							"type": { "text": "boolean" },
+							"default": "false",
+							"description": "Whether a waveform has been drawn for the current valid range."
+						},
+						{
+							"kind": "field",
+							"name": "audio",
+							"readonly": true,
+							"type": { "text": "HTMLAudioElement | null" },
+							"default": "null",
+							"description": "Resolved audio element, or null before association and after disconnect."
+						},
+						{
+							"kind": "method",
+							"name": "refresh",
+							"description": "Rebind references, retry failed analysis, or redraw after CSS changes.",
+							"return": { "type": { "text": "void" } }
+						}
+					],
+					"events": [
+						{
+							"name": "audio-progress:load",
+							"type": {
+								"text": "CustomEvent<AudioProgressLoadDetail>"
+							},
+							"description": "Waveform data available, with { duration }. Bubbles and is composed; not cancelable. Rendering follows when sized."
+						},
+						{
+							"name": "audio-progress:error",
+							"type": {
+								"text": "CustomEvent<AudioProgressErrorDetail>"
+							},
+							"description": "Observable failure, with { phase, error }. Bubbles and is composed; not cancelable. Also logged to the console."
+						}
+					],
+					"cssProperties": [
+						{
+							"name": "--audio-progress-color",
+							"default": "CanvasText",
+							"description": "Waveform color."
+						},
+						{
+							"name": "--audio-progress-background",
+							"default": "Canvas",
+							"description": "Waveform background."
+						},
+						{
+							"name": "--audio-progress-playhead-color",
+							"default": "LinkText",
+							"description": "Playhead color."
+						},
+						{
+							"name": "--audio-progress-played-color",
+							"default": "#007ac2",
+							"description": "Played waveform color."
+						},
+						{
+							"name": "--audio-progress-bar-width",
+							"default": "3px",
+							"description": "Width of waveform bars."
+						},
+						{
+							"name": "--audio-progress-bar-gap",
+							"default": "2px",
+							"description": "Space between waveform bars."
+						},
+						{
+							"name": "--audio-progress-bar-radius",
+							"default": "0px",
+							"description": "Radius of the unanchored bar ends."
+						},
+						{
+							"name": "--audio-progress-playhead-width",
+							"default": "2px",
+							"description": "Playhead width."
+						},
+						{
+							"name": "--audio-progress-height",
+							"default": "5rem",
+							"description": "Visualization height."
+						}
+					]
+				}
+			],
+			"exports": [
+				{
+					"kind": "js",
+					"name": "AudioProgressElement",
+					"declaration": {
+						"name": "AudioProgressElement",
+						"module": "audio-progress.js"
+					}
+				},
+				{
+					"kind": "js",
+					"name": "clearWaveformCache",
+					"declaration": {
+						"name": "clearWaveformCache",
+						"module": "waveform-cache.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "waveform-cache.js",
+			"declarations": [
+				{
+					"kind": "function",
+					"name": "clearWaveformCache",
+					"description": "Remove this component's cached waveforms. Omit key to clear all entries.",
+					"parameters": [
+						{
+							"name": "key",
+							"optional": true,
+							"type": { "text": "string" },
+							"description": "An authored cache-key or an absolute remote URL."
+						}
+					],
+					"return": {
+						"type": { "text": "Promise<void>" },
+						"description": "Rejects if persistent storage cannot be cleared."
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "define.js",
+			"declarations": [
+				{
+					"kind": "function",
+					"name": "defineAudioProgress",
+					"description": "Register the component when a browser registry is available. Called automatically on import.",
+					"parameters": [
+						{
+							"name": "tagName",
+							"type": { "text": "string" },
+							"default": "'audio-progress'"
+						}
+					],
+					"return": { "type": { "text": "boolean" } }
+				}
+			],
+			"exports": [
+				{
+					"kind": "js",
+					"name": "defineAudioProgress",
+					"declaration": {
+						"name": "defineAudioProgress",
+						"module": "define.js"
+					}
+				},
+				{
+					"kind": "custom-element-definition",
+					"name": "audio-progress",
+					"declaration": {
+						"name": "AudioProgressElement",
+						"module": "audio-progress.js"
+					}
+				}
+			]
+		},
+		{
+			"kind": "javascript-module",
+			"path": "index.js",
+			"exports": [
+				{
+					"kind": "js",
+					"name": "AudioProgressElement",
+					"declaration": {
+						"name": "AudioProgressElement",
+						"module": "audio-progress.js"
+					}
+				},
+				{
+					"kind": "js",
+					"name": "clearWaveformCache",
+					"declaration": {
+						"name": "clearWaveformCache",
+						"module": "waveform-cache.js"
+					}
+				}
+			]
+		}
+	]
+}

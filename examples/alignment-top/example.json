@@ -1,0 +1,13 @@
+{
+	"id": "top-aligned-waveform",
+	"title": "Align bars to the top",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Top-aligned waveform code",
+		"live": "Top-aligned waveform"
+	},
+	"live": { "html": "example.html" },
+	"sources": [{ "file": "example.html", "language": "html" }]
+}

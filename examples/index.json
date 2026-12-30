@@ -1,0 +1,75 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/audio-progress",
+	"component": {
+		"package": "@aarongustafson/audio-progress",
+		"tagName": "audio-progress",
+		"registrationExport": "./define.js"
+	},
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"audio-progress.js",
+		"waveform.js",
+		"waveform-cache.js",
+		"custom-elements.json"
+	],
+	"styles": ["styles.css"],
+	"assets": [
+		{ "file": "media/sample.wav", "output": "examples/assets/sample.wav" }
+	],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "<audio-progress> Web Component Demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "introduction.html",
+			"registration": "register-local.html",
+			"sections": [
+				{
+					"example": "basic/example.json"
+				},
+				{
+					"example": "playhead/example.json"
+				},
+				{
+					"example": "rtl/example.json"
+				},
+				{
+					"example": "attribute/example.json"
+				},
+				{
+					"example": "alignment-bottom/example.json"
+				},
+				{
+					"example": "sharing/example.json"
+				},
+				{
+					"example": "local/example.json"
+				}
+			]
+		},
+		{
+			"output": "demo/esm.html",
+			"title": "audio-progress via esm.sh",
+			"eyebrow": "Web component / esm",
+			"registration": "esm/registration.html",
+			"sections": [
+				{
+					"example": "esm/example.json"
+				}
+			]
+		},
+		{
+			"output": "demo/unpkg.html",
+			"title": "audio-progress via unpkg",
+			"eyebrow": "Web component / unpkg",
+			"registration": "unpkg/registration.html",
+			"sections": [
+				{
+					"example": "unpkg/example.json"
+				}
+			]
+		}
+	]
+}

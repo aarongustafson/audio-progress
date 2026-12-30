@@ -1,0 +1,65 @@
+name: Deploy to GitHub Pages
+
+on:
+    push:
+        branches: [main]
+        paths:
+            - '.github/workflows/pages.yml'
+            - 'demo/**'
+            - 'examples/**'
+            - 'scripts/build-examples.js'
+            - 'scripts/build-pages.js'
+            - 'package.json'
+            - 'package-lock.json'
+            - 'custom-elements.json'
+            - 'audio-progress.js'
+            - 'waveform.js'
+            - 'waveform-cache.js'
+            - 'define.js'
+            - 'index.js'
+            - 'README.md'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+    pages: write
+    id-token: write
+
+concurrency:
+    group: 'pages'
+    cancel-in-progress: false
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v6
+
+            - uses: actions/setup-node@v6
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - run: npm ci --ignore-scripts
+            - run: npm run pages:build
+
+            - name: Setup Pages
+              uses: actions/configure-pages@v6
+
+            - name: Upload artifact
+              # Keep the uploader compatible with deploy-pages@v5's artifact client.
+              uses: actions/upload-pages-artifact@v4
+              with:
+                  path: '_site'
+
+    deploy:
+        needs: build
+        environment:
+            name: github-pages
+            url: ${{ steps.deployment.outputs.page_url }}
+        runs-on: ubuntu-latest
+        steps:
+            - name: Deploy to GitHub Pages
+              id: deployment
+              uses: actions/deploy-pages@v5

@@ -1,0 +1,13 @@
+{
+	"id": "rtl-waveform",
+	"title": "Follow a right-to-left track",
+	"description": "description.html",
+	"lang": "ar",
+	"dir": "rtl",
+	"labels": {
+		"code": "Right-to-left waveform code",
+		"live": "Right-to-left waveform"
+	},
+	"live": { "html": "example.html" },
+	"sources": [{ "file": "example.html", "language": "html" }]
+}

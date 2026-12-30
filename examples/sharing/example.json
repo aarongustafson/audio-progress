@@ -1,0 +1,16 @@
+{
+	"id": "audio-sharing-waveform",
+	"title": "Style the waveform",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Audio-sharing waveform code",
+		"live": "Audio-sharing waveform"
+	},
+	"live": { "html": "example.html", "styles": ["styles.css"] },
+	"sources": [
+		{ "file": "example.html", "language": "html" },
+		{ "file": "styles.css", "language": "css", "highlight": ["L8-L14"] }
+	]
+}

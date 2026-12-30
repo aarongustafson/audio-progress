@@ -1,0 +1,9 @@
+.themed-waveform {
+	--audio-progress-color: #101820;
+	--audio-progress-background: #f0f4f8;
+	--audio-progress-played-color: #007ac2;
+	--audio-progress-bar-width: 4px;
+	--audio-progress-bar-gap: 3px;
+	--audio-progress-bar-radius: 2px;
+	--audio-progress-height: 6rem;
+}

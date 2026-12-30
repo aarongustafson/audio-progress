@@ -1,0 +1,23 @@
+{
+	"id": "local-file",
+	"title": "Visualize a local file",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Local audio source code",
+		"live": "Local audio example"
+	},
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L4"] },
+		{
+			"file": "behavior.js",
+			"language": "javascript",
+			"highlight": ["L8-L11"]
+		}
+	]
+}

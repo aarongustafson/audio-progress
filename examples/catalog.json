@@ -1,0 +1,272 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/audio-progress",
+	"component": {
+		"package": "@aarongustafson/audio-progress",
+		"tagName": "audio-progress",
+		"registrationExport": "./define.js",
+		"version": "0.0.1"
+	},
+	"styles": ".demo audio {\n\tmax-inline-size: 100%;\n}\n",
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"audio-progress.js",
+		"waveform.js",
+		"waveform-cache.js",
+		"custom-elements.json"
+	],
+	"examples": [
+		{
+			"id": "basic-example",
+			"title": "Follow a track",
+			"description": "<p>\n\tConnect <code>audio-progress</code> to the player using its ID. As the audio\n\tplays, the bars change color to show how far you’ve listened.\n</p>\n<p>\n\tThe player works without JavaScript, too. When JavaScript is available, a\n\tprogress bar shows playback position while the waveform loads or if it can’t\n\tbe drawn.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": { "code": "Track waveform code", "live": "Live example" },
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"sample-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"sample-track\"></audio-progress>",
+					"marked": "&lt;audio\n  id=&quot;sample-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress for=&quot;sample-track&quot;&gt;&lt;/audio-progress&gt;</mark>"
+				}
+			],
+			"html": "<audio\n\tid=\"sample-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"sample-track\"></audio-progress>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "playhead-example",
+			"title": "Show a playhead",
+			"description": "<p>\n\tPrefer a moving line? Add <code>playhead</code> to use one in place of the\n\tplayed-bar color.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Playhead waveform code",
+				"live": "Playhead waveform"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"playhead-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"playhead-track\" playhead></audio-progress>",
+					"marked": "&lt;audio\n  id=&quot;playhead-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress for=&quot;playhead-track&quot; playhead&gt;&lt;/audio-progress&gt;</mark>"
+				}
+			],
+			"html": "<audio\n\tid=\"playhead-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"playhead-track\" playhead></audio-progress>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "rtl-waveform",
+			"title": "Follow a right-to-left track",
+			"description": "<p>\n\tThe waveform follows the text direction of its container. Here, it starts on\n\tthe right and progresses to the left.\n</p>\n",
+			"lang": "ar",
+			"dir": "rtl",
+			"labels": {
+				"code": "Right-to-left waveform code",
+				"live": "Right-to-left waveform"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"rtl-track\"\n  controls\n  preload=\"metadata\"\n  aria-label=\"لحن تجريبي\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"rtl-track\" label=\"موضع التشغيل\"></audio-progress>",
+					"marked": "&lt;audio\n  id=&quot;rtl-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  aria-label=&quot;لحن تجريبي&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress for=&quot;rtl-track&quot; label=&quot;موضع التشغيل&quot;&gt;&lt;/audio-progress&gt;</mark>"
+				}
+			],
+			"html": "<audio\n\tid=\"rtl-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\taria-label=\"لحن تجريبي\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"rtl-track\" label=\"موضع التشغيل\"></audio-progress>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "attribute-example",
+			"title": "Show a clip",
+			"description": "<p>\n\tSet <code>start</code> and <code>end</code> to show part of a track. The\n\tvalues are in seconds, so <code>2.5</code> means two and a half seconds. The\n\tplayer still plays the whole recording, but the playhead only appears within\n\tthat range. This example also uses a custom property to widen the line.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": { "code": "Selected clip code", "live": "Live example" },
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"clip-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress\n  for=\"clip-track\"\n  start=\"2.5\"\n  end=\"6.5\"\n  playhead\n  style=\"--audio-progress-playhead-width: 4px\"\n></audio-progress>\n<button type=\"button\" data-clip-view>Show the full track</button>",
+					"marked": "&lt;audio\n  id=&quot;clip-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress\n  for=&quot;clip-track&quot;\n  start=&quot;2.5&quot;\n  end=&quot;6.5&quot;\n  playhead\n  style=&quot;--audio-progress-playhead-width: 4px&quot;\n&gt;&lt;/audio-progress&gt;</mark>\n&lt;button type=&quot;button&quot; data-clip-view&gt;Show the full track&lt;/button&gt;"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const waveform = root.querySelector('audio-progress');\n  const button = root.querySelector('[data-clip-view]');\n  const toggle = () => {\n    const fullTrack = waveform.end !== null;\n    if (fullTrack) {\n      waveform.start = 0;\n      waveform.end = null;\n    } else {\n      waveform.start = 2.5;\n      waveform.end = 6.5;\n    }\n    button.textContent = fullTrack\n      ? 'Show the clip'\n      : 'Show the full track';\n  };\n  button.addEventListener('click', toggle);\n  return () => button.removeEventListener('click', toggle);\n}",
+					"marked": "export function mount(root) {\n  const waveform = root.querySelector('audio-progress');\n  const button = root.querySelector('[data-clip-view]');\n  const toggle = () =&gt; {\n    const fullTrack = waveform.end !== null;\n    if (fullTrack) {\n<mark>      waveform.start = 0;</mark>\n<mark>      waveform.end = null;</mark>\n<mark>    } else {</mark>\n<mark>      waveform.start = 2.5;</mark>\n<mark>      waveform.end = 6.5;</mark>\n    }\n    button.textContent = fullTrack\n      ? 'Show the clip'\n      : 'Show the full track';\n  };\n  button.addEventListener('click', toggle);\n  return () =&gt; button.removeEventListener('click', toggle);\n}"
+				}
+			],
+			"html": "<audio\n\tid=\"clip-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress\n\tfor=\"clip-track\"\n\tstart=\"2.5\"\n\tend=\"6.5\"\n\tplayhead\n\tstyle=\"--audio-progress-playhead-width: 4px\"\n></audio-progress>\n<button type=\"button\" data-clip-view>Show the full track</button>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst waveform = root.querySelector('audio-progress');\n\tconst button = root.querySelector('[data-clip-view]');\n\tconst toggle = () => {\n\t\tconst fullTrack = waveform.end !== null;\n\t\tif (fullTrack) {\n\t\t\twaveform.start = 0;\n\t\t\twaveform.end = null;\n\t\t} else {\n\t\t\twaveform.start = 2.5;\n\t\t\twaveform.end = 6.5;\n\t\t}\n\t\tbutton.textContent = fullTrack\n\t\t\t? 'Show the clip'\n\t\t\t: 'Show the full track';\n\t};\n\tbutton.addEventListener('click', toggle);\n\treturn () => button.removeEventListener('click', toggle);\n}\n",
+			"behaviorPath": "../examples/attribute/behavior.js"
+		},
+		{
+			"id": "bottom-aligned-waveform",
+			"title": "Align bars to the bottom",
+			"description": "<p id=\"bar-alignment-examples\">\n\tBars are centered by default. Set <code>alignment=\"bottom\"</code> to line\n\tthem up along the bottom, or use\n\t<code id=\"top-aligned-waveform\">alignment=\"top\"</code>\n\tto line them up along the top. Here, a radius rounds the upper ends.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Bottom-aligned waveform code",
+				"live": "Bottom-aligned waveform"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"bottom-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress\n  for=\"bottom-track\"\n  alignment=\"bottom\"\n  style=\"\n    --audio-progress-bar-width: 8px;\n    --audio-progress-bar-gap: 4px;\n    --audio-progress-bar-radius: 4px;\n  \"\n></audio-progress>",
+					"marked": "&lt;audio\n  id=&quot;bottom-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress\n  for=&quot;bottom-track&quot;\n  alignment=&quot;bottom&quot;\n  style=&quot;\n    --audio-progress-bar-width: 8px;\n    --audio-progress-bar-gap: 4px;\n    --audio-progress-bar-radius: 4px;\n  &quot;\n&gt;&lt;/audio-progress&gt;</mark>"
+				}
+			],
+			"html": "<audio\n\tid=\"bottom-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress\n\tfor=\"bottom-track\"\n\talignment=\"bottom\"\n\tstyle=\"\n\t\t--audio-progress-bar-width: 8px;\n\t\t--audio-progress-bar-gap: 4px;\n\t\t--audio-progress-bar-radius: 4px;\n\t\"\n></audio-progress>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "audio-sharing-waveform",
+			"title": "Style the waveform",
+			"description": "<p id=\"themed-waveform\">\n\tCustom properties let you adjust the bars, colors, and height. Here, thin\n\twhite bars sit on a transparent background and turn orange as the track\n\tplays. In forced colors, the progress bar stays visible.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Audio-sharing waveform code",
+				"live": "Audio-sharing waveform"
+			},
+			"live": { "html": "example.html", "styles": ["styles.css"] },
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"sharing-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<div class=\"sharing-stage\">\n  <audio-progress\n    for=\"sharing-track\"\n    class=\"sharing-waveform\"\n    alignment=\"bottom\"\n  ></audio-progress>\n</div>",
+					"marked": "&lt;audio\n  id=&quot;sharing-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n&lt;div class=&quot;sharing-stage&quot;&gt;\n  <mark>&lt;audio-progress\n    for=&quot;sharing-track&quot;\n    class=&quot;sharing-waveform&quot;\n    alignment=&quot;bottom&quot;\n  &gt;&lt;/audio-progress&gt;</mark>\n&lt;/div&gt;"
+				},
+				{
+					"file": "styles.css",
+					"language": "css",
+					"code": ".sharing-stage {\n  padding: 1rem;\n  background: #181818;\n}\n\n.sharing-waveform {\n  display: block;\n  --audio-progress-height: 7rem;\n  --audio-progress-bar-width: 2px;\n  --audio-progress-bar-gap: 1px;\n  --audio-progress-bar-radius: 0px;\n  --audio-progress-background: transparent;\n  --audio-progress-color: #fff;\n  --audio-progress-played-color: #f50;\n}",
+					"marked": ".sharing-stage {\n  padding: 1rem;\n  background: #181818;\n}\n\n.sharing-waveform {\n  display: block;\n<mark>  --audio-progress-height: 7rem;</mark>\n<mark>  --audio-progress-bar-width: 2px;</mark>\n<mark>  --audio-progress-bar-gap: 1px;</mark>\n<mark>  --audio-progress-bar-radius: 0px;</mark>\n<mark>  --audio-progress-background: transparent;</mark>\n<mark>  --audio-progress-color: #fff;</mark>\n<mark>  --audio-progress-played-color: #f50;</mark>\n}"
+				}
+			],
+			"html": "<audio\n\tid=\"sharing-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<div class=\"sharing-stage\">\n\t<audio-progress\n\t\tfor=\"sharing-track\"\n\t\tclass=\"sharing-waveform\"\n\t\talignment=\"bottom\"\n\t></audio-progress>\n</div>\n",
+			"styles": ".sharing-stage {\n\tpadding: 1rem;\n\tbackground: #181818;\n}\n\n.sharing-waveform {\n\tdisplay: block;\n\t--audio-progress-height: 7rem;\n\t--audio-progress-bar-width: 2px;\n\t--audio-progress-bar-gap: 1px;\n\t--audio-progress-bar-radius: 0px;\n\t--audio-progress-background: transparent;\n\t--audio-progress-color: #fff;\n\t--audio-progress-played-color: #f50;\n}\n",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "local-file",
+			"title": "Visualize a local file",
+			"description": "<p>\n\tChoose an audio file from your device to see its waveform. The file stays in\n\tyour browser; this example doesn’t upload it.\n</p>\n<p>\n\tBy default, the waveform isn’t saved across reloads for a temporary blob\n\tURL. An application can provide a stable <code>cache-key</code> to save it\n\tfor later. Change the key when the recording changes. See\n\t<a\n\t\thref=\"https://github.com/aarongustafson/audio-progress/blob/main/README.md#memory-management\"\n\t\t>memory management in the README</a\n\t>\n\tfor details.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Local audio source code",
+				"live": "Local audio example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<label for=\"local-audio\">Choose an audio file</label>\n<input id=\"local-audio\" type=\"file\" accept=\"audio/*\" />\n<audio id=\"local-track\" controls preload=\"metadata\"></audio>\n<audio-progress for=\"local-track\"></audio-progress>",
+					"marked": "&lt;label for=&quot;local-audio&quot;&gt;Choose an audio file&lt;/label&gt;\n&lt;input id=&quot;local-audio&quot; type=&quot;file&quot; accept=&quot;audio/*&quot; /&gt;\n&lt;audio id=&quot;local-track&quot; controls preload=&quot;metadata&quot;&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress for=&quot;local-track&quot;&gt;&lt;/audio-progress&gt;</mark>"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const input = root.querySelector('input');\n  const audio = root.querySelector('audio');\n  let url;\n  const change = () => {\n    if (!input.files[0]) return;\n    audio.pause();\n    if (url) URL.revokeObjectURL(url);\n    url = URL.createObjectURL(input.files[0]);\n    audio.src = url;\n    audio.load();\n  };\n  input.addEventListener('change', change);\n  return () => {\n    input.removeEventListener('change', change);\n    audio.pause();\n    audio.removeAttribute('src');\n    audio.load();\n    if (url) URL.revokeObjectURL(url);\n  };\n}",
+					"marked": "export function mount(root) {\n  const input = root.querySelector('input');\n  const audio = root.querySelector('audio');\n  let url;\n  const change = () =&gt; {\n    if (!input.files[0]) return;\n    audio.pause();\n<mark>    if (url) URL.revokeObjectURL(url);</mark>\n<mark>    url = URL.createObjectURL(input.files[0]);</mark>\n<mark>    audio.src = url;</mark>\n<mark>    audio.load();</mark>\n  };\n  input.addEventListener('change', change);\n  return () =&gt; {\n    input.removeEventListener('change', change);\n    audio.pause();\n    audio.removeAttribute('src');\n    audio.load();\n    if (url) URL.revokeObjectURL(url);\n  };\n}"
+				}
+			],
+			"html": "<label for=\"local-audio\">Choose an audio file</label>\n<input id=\"local-audio\" type=\"file\" accept=\"audio/*\" />\n<audio id=\"local-track\" controls preload=\"metadata\"></audio>\n<audio-progress for=\"local-track\"></audio-progress>\n<noscript\n\t>Choosing a local track requires JavaScript. The other players use a\n\tready-to-play sample.</noscript\n>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst input = root.querySelector('input');\n\tconst audio = root.querySelector('audio');\n\tlet url;\n\tconst change = () => {\n\t\tif (!input.files[0]) return;\n\t\taudio.pause();\n\t\tif (url) URL.revokeObjectURL(url);\n\t\turl = URL.createObjectURL(input.files[0]);\n\t\taudio.src = url;\n\t\taudio.load();\n\t};\n\tinput.addEventListener('change', change);\n\treturn () => {\n\t\tinput.removeEventListener('change', change);\n\t\taudio.pause();\n\t\taudio.removeAttribute('src');\n\t\taudio.load();\n\t\tif (url) URL.revokeObjectURL(url);\n\t};\n}\n",
+			"behaviorPath": "../examples/local/behavior.js"
+		},
+		{
+			"id": "manual-registration",
+			"title": "Import and register the class",
+			"description": "<p>\n\tImport the class from esm.sh and register it yourself. The player still\n\tworks if the import fails. This example will work once the package is\n\tpublished.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"storybook": false,
+			"labels": {
+				"code": "Import and register the class code",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { AudioProgressElement } from 'https://esm.sh/@aarongustafson/audio-progress@0.0.1/audio-progress.js?bundle&target=es2022';\n\n  if (!customElements.get('audio-progress')) {\n    customElements.define('audio-progress', AudioProgressElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { AudioProgressElement } from 'https://esm.sh/@aarongustafson/audio-progress@0.0.1/audio-progress.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('audio-progress')) {\n    customElements.define('audio-progress', AudioProgressElement);\n  }\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"esm-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"esm-track\"></audio-progress>",
+					"marked": "&lt;audio\n  id=&quot;esm-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress for=&quot;esm-track&quot;&gt;&lt;/audio-progress&gt;</mark>"
+				}
+			],
+			"html": "<audio\n\tid=\"esm-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"esm-track\"></audio-progress>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "automatic-registration",
+			"title": "Import and call the registration helper",
+			"description": "<p>\n\tImport the registration helper from unpkg. It leaves an existing definition\n\tin place. The player still works if the import fails; this example will work\n\tonce the package is published.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"storybook": false,
+			"labels": {
+				"code": "Import and call the registration helper code",
+				"live": "Live example"
+			},
+			"live": { "html": "example.html" },
+			"sources": [
+				{
+					"file": "registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { defineAudioProgress } from 'https://unpkg.com/@aarongustafson/audio-progress@latest/define.js?module';\n\n  defineAudioProgress();\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { defineAudioProgress } from 'https://unpkg.com/@aarongustafson/audio-progress@latest/define.js?module';\n\n  defineAudioProgress();\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"unpkg-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"unpkg-track\"></audio-progress>",
+					"marked": "&lt;audio\n  id=&quot;unpkg-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress for=&quot;unpkg-track&quot;&gt;&lt;/audio-progress&gt;</mark>"
+				}
+			],
+			"html": "<audio\n\tid=\"unpkg-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress for=\"unpkg-track\"></audio-progress>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		}
+	],
+	"assets": [
+		{ "file": "media/sample.wav", "output": "examples/assets/sample.wav" }
+	]
+}

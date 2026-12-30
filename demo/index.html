@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>&lt;audio-progress&gt; Web Component Demo</title>
+		<link rel="stylesheet" href="./demo-shell.css" />
+		<link rel="stylesheet" href="./styles.css" />
+	</head>
+	<body data-demo-page="full" data-syntax-theme="github">
+		<a class="skip-link" href="#main">Skip to examples</a>
+		<header>
+			<p class="eyebrow">Web component / Examples</p>
+			<h1>&lt;audio-progress&gt;</h1>
+			<div class="lede">
+				<p>
+					Add a waveform to an audio player without changing how it
+					works. The waveform shows playback position; use the player
+					to play, pause, or seek. These examples use a short melody
+					included in the repository.
+				</p>
+			</div>
+			<nav aria-label="Component resources">
+				<a
+					href="https://github.com/aarongustafson/audio-progress/blob/main/README.md"
+					>Read the README</a
+				>
+				<a href="https://github.com/aarongustafson/audio-progress"
+					>View on GitHub</a
+				>
+				<a href="./esm.html">esm.sh example</a>
+				<a href="./unpkg.html">unpkg example</a>
+			</nav>
+			<div
+				id="demo-tabs-controls"
+				class="demo-tabs-controls"
+				hidden
+				data-code-label="Code"
+				data-live-label="Live example"
+				data-on-label="On"
+				data-off-label="Off"
+			>
+				<button
+					type="button"
+					aria-pressed="false"
+					aria-label="Use tabs for examples"
+				>
+					Use tabs for examples
+					<span data-tabs-state aria-hidden="true">Off</span>
+				</button>
+				<p>
+					Your choice is saved for other component demos on this site
+					that support tabs.
+				</p>
+			</div>
+			<p
+				id="demo-tabs-status"
+				class="enhancement-status"
+				role="status"
+				hidden
+				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
+				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
+			></p>
+		</header>
+		<main id="main" tabindex="-1">
+			<p
+				id="microlighter-status"
+				class="enhancement-status"
+				role="status"
+				hidden
+				data-loading-message="Loading optional code highlighting and Copy controls."
+				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
+				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
+			></p>
+
+			<section class="demo-section" id="basic-example">
+				<h2>Follow a track</h2>
+				<p>
+					Connect <code>audio-progress</code> to the player using its
+					ID. As the audio plays, the bars change color to show how
+					far you’ve listened.
+				</p>
+				<p>
+					The player works without JavaScript, too. When JavaScript is
+					available, a progress bar shows playback position while the
+					waveform loads or if it can’t be drawn.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Track waveform code"
+								data-language="html"
+							><code>&lt;audio
+  id=&quot;sample-track&quot;
+  controls
+  preload=&quot;metadata&quot;
+  src=&quot;../examples/assets/sample.wav&quot;
+&gt;&lt;/audio&gt;
+<mark>&lt;audio-progress for=&quot;sample-track&quot;&gt;&lt;/audio-progress&gt;</mark></code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<audio
+								id="sample-track"
+								controls
+								preload="metadata"
+								src="../examples/assets/sample.wav"
+							></audio>
+							<audio-progress for="sample-track"></audio-progress>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="playhead-example">
+				<h2>Show a playhead</h2>
+				<p>
+					Prefer a moving line? Add <code>playhead</code> to use one
+					in place of the played-bar color.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Playhead waveform code"
+								data-language="html"
+							><code>&lt;audio
+  id=&quot;playhead-track&quot;
+  controls
+  preload=&quot;metadata&quot;
+  src=&quot;../examples/assets/sample.wav&quot;
+&gt;&lt;/audio&gt;
+<mark>&lt;audio-progress for=&quot;playhead-track&quot; playhead&gt;&lt;/audio-progress&gt;</mark></code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Playhead waveform">
+							<audio
+								id="playhead-track"
+								controls
+								preload="metadata"
+								src="../examples/assets/sample.wav"
+							></audio>
+							<audio-progress
+								for="playhead-track"
+								playhead
+							></audio-progress>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="rtl-waveform">
+				<h2>Follow a right-to-left track</h2>
+				<p>
+					The waveform follows the text direction of its container.
+					Here, it starts on the right and progresses to the left.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Right-to-left waveform code"
+								lang="ar"
+								data-language="html"
+							><code>&lt;audio
+  id=&quot;rtl-track&quot;
+  controls
+  preload=&quot;metadata&quot;
+  aria-label=&quot;لحن تجريبي&quot;
+  src=&quot;../examples/assets/sample.wav&quot;
+&gt;&lt;/audio&gt;
+<mark>&lt;audio-progress for=&quot;rtl-track&quot; label=&quot;موضع التشغيل&quot;&gt;&lt;/audio-progress&gt;</mark></code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div
+							class="demo"
+							data-demo-label="Right-to-left waveform"
+							lang="ar"
+							dir="rtl"
+						>
+							<audio
+								id="rtl-track"
+								controls
+								preload="metadata"
+								aria-label="لحن تجريبي"
+								src="../examples/assets/sample.wav"
+							></audio>
+							<audio-progress
+								for="rtl-track"
+								label="موضع التشغيل"
+							></audio-progress>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="attribute-example">
+				<h2>Show a clip</h2>
+				<p>
+					Set <code>start</code> and <code>end</code> to show part of
+					a track. The values are in seconds, so
+					<code>2.5</code> means two and a half seconds. The player
+					still plays the whole recording, but the playhead only
+					appears within that range. This example also uses a custom
+					property to widen the line.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Selected clip code"
+								data-language="html"
+							><code>&lt;audio
+  id=&quot;clip-track&quot;
+  controls
+  preload=&quot;metadata&quot;
+  src=&quot;../examples/assets/sample.wav&quot;
+&gt;&lt;/audio&gt;
+<mark>&lt;audio-progress
+  for=&quot;clip-track&quot;
+  start=&quot;2.5&quot;
+  end=&quot;6.5&quot;
+  playhead
+  style=&quot;--audio-progress-playhead-width: 4px&quot;
+&gt;&lt;/audio-progress&gt;</mark>
+&lt;button type=&quot;button&quot; data-clip-view&gt;Show the full track&lt;/button&gt;
+
+&lt;script type="module"&gt;
+export function mount(root) {
+  const waveform = root.querySelector('audio-progress');
+  const button = root.querySelector('[data-clip-view]');
+  const toggle = () =&gt; {
+    const fullTrack = waveform.end !== null;
+    if (fullTrack) {
+<mark>      waveform.start = 0;</mark>
+<mark>      waveform.end = null;</mark>
+<mark>    } else {</mark>
+<mark>      waveform.start = 2.5;</mark>
+<mark>      waveform.end = 6.5;</mark>
+    }
+    button.textContent = fullTrack
+      ? 'Show the clip'
+      : 'Show the full track';
+  };
+  button.addEventListener('click', toggle);
+  return () =&gt; button.removeEventListener('click', toggle);
+}
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Live example">
+							<audio
+								id="clip-track"
+								controls
+								preload="metadata"
+								src="../examples/assets/sample.wav"
+							></audio>
+							<audio-progress
+								for="clip-track"
+								start="2.5"
+								end="6.5"
+								playhead
+								style="--audio-progress-playhead-width: 4px"
+							></audio-progress>
+							<button type="button" data-clip-view>
+								Show the full track
+							</button>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="bottom-aligned-waveform">
+				<h2>Align bars to the bottom</h2>
+				<p id="bar-alignment-examples">
+					Bars are centered by default. Set
+					<code>alignment="bottom"</code> to line them up along the
+					bottom, or use
+					<code id="top-aligned-waveform">alignment="top"</code>
+					to line them up along the top. Here, a radius rounds the
+					upper ends.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Bottom-aligned waveform code"
+								data-language="html"
+							><code>&lt;audio
+  id=&quot;bottom-track&quot;
+  controls
+  preload=&quot;metadata&quot;
+  src=&quot;../examples/assets/sample.wav&quot;
+&gt;&lt;/audio&gt;
+<mark>&lt;audio-progress
+  for=&quot;bottom-track&quot;
+  alignment=&quot;bottom&quot;
+  style=&quot;
+    --audio-progress-bar-width: 8px;
+    --audio-progress-bar-gap: 4px;
+    --audio-progress-bar-radius: 4px;
+  &quot;
+&gt;&lt;/audio-progress&gt;</mark></code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div
+							class="demo"
+							data-demo-label="Bottom-aligned waveform"
+						>
+							<audio
+								id="bottom-track"
+								controls
+								preload="metadata"
+								src="../examples/assets/sample.wav"
+							></audio>
+							<audio-progress
+								for="bottom-track"
+								alignment="bottom"
+								style="
+									--audio-progress-bar-width: 8px;
+									--audio-progress-bar-gap: 4px;
+									--audio-progress-bar-radius: 4px;
+								"
+							></audio-progress>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="audio-sharing-waveform">
+				<h2>Style the waveform</h2>
+				<p id="themed-waveform">
+					Custom properties let you adjust the bars, colors, and
+					height. Here, thin white bars sit on a transparent
+					background and turn orange as the track plays. In forced
+					colors, the progress bar stays visible.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Audio-sharing waveform code"
+								data-language="html"
+							><code>&lt;audio
+  id=&quot;sharing-track&quot;
+  controls
+  preload=&quot;metadata&quot;
+  src=&quot;../examples/assets/sample.wav&quot;
+&gt;&lt;/audio&gt;
+&lt;div class=&quot;sharing-stage&quot;&gt;
+  <mark>&lt;audio-progress
+    for=&quot;sharing-track&quot;
+    class=&quot;sharing-waveform&quot;
+    alignment=&quot;bottom&quot;
+  &gt;&lt;/audio-progress&gt;</mark>
+&lt;/div&gt;
+
+&lt;style&gt;
+.sharing-stage {
+  padding: 1rem;
+  background: #181818;
+}
+
+.sharing-waveform {
+  display: block;
+<mark>  --audio-progress-height: 7rem;</mark>
+<mark>  --audio-progress-bar-width: 2px;</mark>
+<mark>  --audio-progress-bar-gap: 1px;</mark>
+<mark>  --audio-progress-bar-radius: 0px;</mark>
+<mark>  --audio-progress-background: transparent;</mark>
+<mark>  --audio-progress-color: #fff;</mark>
+<mark>  --audio-progress-played-color: #f50;</mark>
+}
+&lt;/style&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div
+							class="demo"
+							data-demo-label="Audio-sharing waveform"
+						>
+							<audio
+								id="sharing-track"
+								controls
+								preload="metadata"
+								src="../examples/assets/sample.wav"
+							></audio>
+							<div class="sharing-stage">
+								<audio-progress
+									for="sharing-track"
+									class="sharing-waveform"
+									alignment="bottom"
+								></audio-progress>
+							</div>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="local-file">
+				<h2>Visualize a local file</h2>
+				<p>
+					Choose an audio file from your device to see its waveform.
+					The file stays in your browser; this example doesn’t upload
+					it.
+				</p>
+				<p>
+					By default, the waveform isn’t saved across reloads for a
+					temporary blob URL. An application can provide a stable
+					<code>cache-key</code> to save it for later. Change the key
+					when the recording changes. See
+					<a
+						href="https://github.com/aarongustafson/audio-progress/blob/main/README.md#memory-management"
+						>memory management in the README</a
+					>
+					for details.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Local audio source code"
+								data-language="html"
+							><code>&lt;label for=&quot;local-audio&quot;&gt;Choose an audio file&lt;/label&gt;
+&lt;input id=&quot;local-audio&quot; type=&quot;file&quot; accept=&quot;audio/*&quot; /&gt;
+&lt;audio id=&quot;local-track&quot; controls preload=&quot;metadata&quot;&gt;&lt;/audio&gt;
+<mark>&lt;audio-progress for=&quot;local-track&quot;&gt;&lt;/audio-progress&gt;</mark>
+
+&lt;script type="module"&gt;
+export function mount(root) {
+  const input = root.querySelector('input');
+  const audio = root.querySelector('audio');
+  let url;
+  const change = () =&gt; {
+    if (!input.files[0]) return;
+    audio.pause();
+<mark>    if (url) URL.revokeObjectURL(url);</mark>
+<mark>    url = URL.createObjectURL(input.files[0]);</mark>
+<mark>    audio.src = url;</mark>
+<mark>    audio.load();</mark>
+  };
+  input.addEventListener('change', change);
+  return () =&gt; {
+    input.removeEventListener('change', change);
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    if (url) URL.revokeObjectURL(url);
+  };
+}
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Local audio example">
+							<label for="local-audio"
+								>Choose an audio file</label
+							>
+							<input
+								id="local-audio"
+								type="file"
+								accept="audio/*"
+							/>
+							<audio
+								id="local-track"
+								controls
+								preload="metadata"
+							></audio>
+							<audio-progress for="local-track"></audio-progress>
+							<noscript
+								>Choosing a local track requires JavaScript. The
+								other players use a ready-to-play
+								sample.</noscript
+							>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+		</main>
+		<footer>
+			<p>
+				Made with ❤️ by
+				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
+			</p>
+		</footer>
+		<script type="module" src="../define.js"></script>
+		<script type="module" src="./example-behaviors.js"></script>
+		<script type="module" src="./code-examples.js"></script>
+	</body>
+</html>

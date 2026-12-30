@@ -1,0 +1,18 @@
+{
+	"id": "themed-waveform",
+	"title": "Change the colors and label",
+	"description": "description.html",
+	"lang": "es",
+	"dir": "ltr",
+	"labels": { "code": "Waveform theme code", "live": "Live Spanish example" },
+	"live": { "html": "example.html", "styles": ["styles.css"] },
+	"sources": [
+		{ "file": "example.html", "language": "html" },
+		{
+			"file": "styles.css",
+			"language": "css",
+			"include": ["L1-L9"],
+			"highlight": ["L2-L8"]
+		}
+	]
+}

@@ -1,0 +1,13 @@
+{
+	"id": "bottom-aligned-waveform",
+	"title": "Align bars to the bottom",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Bottom-aligned waveform code",
+		"live": "Bottom-aligned waveform"
+	},
+	"live": { "html": "example.html" },
+	"sources": [{ "file": "example.html", "language": "html" }]
+}

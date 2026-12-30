@@ -1,0 +1,15 @@
+.sharing-stage {
+	padding: 1rem;
+	background: #181818;
+}
+
+.sharing-waveform {
+	display: block;
+	--audio-progress-height: 7rem;
+	--audio-progress-bar-width: 2px;
+	--audio-progress-bar-gap: 1px;
+	--audio-progress-bar-radius: 0px;
+	--audio-progress-background: transparent;
+	--audio-progress-color: #fff;
+	--audio-progress-played-color: #f50;
+}
