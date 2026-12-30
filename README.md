@@ -9,11 +9,11 @@
 `<audio-progress>` adds a waveform and playback indicator to an audio player.
 The waveform is read-only; the player handles playback and seeking.
 
-**Not yet published.** Explore the
-[demo source](examples/index.json). The
-[hosted demo](https://aarongustafson.github.io/audio-progress/demo/) needs to be
-deployed, and the [CDN examples](https://aarongustafson.github.io/audio-progress/demo/esm.html)
-need the package to be published.
+## Demos
+  
+- [Live demo](https://aarongustafson.github.io/audio-progress/demo/) ([source](aarongustafson/audio-progress/blob/main/demo/index.html)) 
+- [ESM CDN demo](https://aarongustafson.github.io/audio-progress/demo/esm.html) ([source](/aarongustafson/audio-progress/blob/main/demo/esm.html))
+- [Unpkg CDN demo](https://aarongustafson.github.io/audio-progress/demo/unpkg.html) ([source](/aarongustafson/audio-progress/blob/main/demo/unpkg.html))
 
 ## Installation
 
@@ -29,7 +29,7 @@ Import the registration module:
 import '@aarongustafson/audio-progress/define.js';
 ```
 
-Then connect the component to an audio element using its ID:
+Then connect the component to an `<audio>` element using its `id`:
 
 ```html
 <audio id="song" controls src="song.mp3"></audio>
@@ -51,32 +51,24 @@ registry isn’t available.
 
 ## Behavior
 
-The `for` attribute points to an audio element in the same document. When the
+The `for` attribute points to an `<audio>` element in the same document. When the
 component comes into view, it analyzes the recording and draws its waveform.
 The bars change color as the track plays. Add `playhead` if you’d rather see a
-moving line, or set `start` and `end` to show part of the track. Those values
-are in seconds and can include fractions, such as `2.5`. A clip fills the
-available width without changing playback. Outside the clip, the playhead
-disappears and progress stays at the nearest edge.
+moving line. Set `start` and `end` to show only part of the track, but be aware 
+visual progress will only be shown within the clip.
 
-The component doesn’t play, pause, or seek the audio. Keep the audio player’s
-controls available. They still work without JavaScript or if the waveform
-can’t load.
+The component is not interactive—it doesn’t play, pause, or seek the audio. Keep
+the audio player’s controls available if you need that functionality.
 
-The component creates a native progress element as well as a canvas. Progress
-remains available to assistive technology, and the canvas is hidden from the
-accessibility tree. The native progress bar is visible while the waveform loads
-or if it fails. In played-color mode, it also stays visible for clips, when
-audio controls are absent, and in forced colors. Otherwise, the audio controls
-provide a visible way to follow progress without relying on color. Playback
-updates aren’t announced as live messages.
+The component creates a native `<progress>` element as well as a `<canvas>`.
+The native progress bar is visible while the waveform loads
+or if it fails.
 
 With reduced motion enabled, the component updates on media events instead of
-animating every frame. Provide a transcript or other media alternative as
-appropriate for your audio.
+animating every frame.
 
 The component supports local blob URLs and HTTP(S) audio it can fetch and
-decode. Cross-origin audio needs CORS permission, even if the player can play
+decode. Cross-origin audio requires CORS permission, even if the player can play
 it. Fetching uses `same-origin` credentials unless the audio element has
 `crossorigin="use-credentials"`. Streams from `srcObject` and audio with an
 unknown or infinite duration aren’t supported for waveform analysis.
@@ -85,7 +77,7 @@ unknown or infinite duration aren’t supported for waveform analysis.
 
 | Attribute   | Property    | Default             | Purpose                                           |
 | ----------- | ----------- | ------------------- | ------------------------------------------------- |
-| `for`       | `htmlFor`   | absent              | ID of the audio element                           |
+| `for`       | `htmlFor`   | absent              | `id` of the `<audio>` element                           |
 | `start`     | `start`     | `0`                 | Start of the displayed range, in seconds          |
 | `end`       | `end`       | audio duration      | End of the displayed range, in seconds            |
 | `label`     | `label`     | `Playback position` | Accessible name of the generated progress         |
@@ -94,22 +86,17 @@ unknown or infinite duration aren’t supported for waveform analysis.
 | `alignment` | `alignment` | `middle`            | Align bars at `top`, `middle`, or `bottom`        |
 
 Use `label` to translate the progress indicator or give it a name that fits your
-application. The range must satisfy `0 <= start < end <= duration`, using
-finite numbers, and the label can’t be empty. Invalid configuration reports an
-error and leaves progress indeterminate until it’s corrected.
+application. It can’t be empty.
 
-`playhead` is a boolean attribute: even `playhead="false"` enables it. Set the
-property to `false` to remove it. Setting another property to `null` or
-`undefined` removes its attribute. The `start` and `end` getters return numbers
-(`end` returns `null` when absent); malformed numbers return `NaN`. String
-getters return the authored value or `null` when absent, except `label` and
-`alignment`, which return their defaults. An unsupported alignment reports an
-error. Related attribute changes are combined in a microtask.
+The range must fit between zero and the duration. The `start`value  must be 
+equal to or greater than zero and `end`must be larger than `start`. Invalid 
+configuration reports an error and leaves progress indeterminate until it’s corrected.
 
 ## Styling
 
-Set the component’s width with CSS. These custom properties control the
-waveform:
+The component defaults to a height of 5rem and renders inline. You can set the 
+component’s width using CSS. Use these custom properties control the waveform 
+and the height of the display:
 
 | Property                          | Default      |
 | --------------------------------- | ------------ |
@@ -123,42 +110,36 @@ waveform:
 | `--audio-progress-playhead-width` | `2px`        |
 | `--audio-progress-height`         | `5rem`       |
 
-Widths must be positive CSS lengths; the gap and radius can also be zero. In
-the default middle alignment, the radius rounds both ends. With top or bottom
-alignment, it rounds the free end and leaves the anchored edge flat. The radius
-is limited to half the bar’s width and height. Invalid lengths report a render
-error and leave native progress visible.
+Widths must be positive CSS lengths; the gap and radius can be zero. In
+the default middle alignment, the radius value rounds both ends. With top or 
+bottom alignment, it rounds the free end and leaves the anchored edge flat. 
+The radius is limited to half the bar’s width and height.
 
-The component rounds bar widths and gaps to device pixels. Each bar represents
-the peak across its width and the following gap, so wider spacing shows less
-detail. Played bars change color as playback passes their midpoint; the native
-progress value remains precise.
-
-Choose colors that remain distinct in light, dark, and forced-colors modes.
-Without a playhead, the component warns in the console if the resolved played
-and unplayed colors match. It warns once until the colors differ or the
-playhead is enabled; forced colors don’t trigger this warning.
+Each bar represents the peak across its width and the following gap, so 
+wider spacing shows less detail. Played bars change color as playback
+passes their midpoint; the native progress value remains precise.
 
 The waveform follows the component’s computed text direction. In RTL, the
 track starts on the right. Changes to `dir`, `class`, or inline `style` on the
 component or an ancestor update it automatically. After other theme or direction
 changes, such as a stylesheet or media-query change, call `refresh()`.
 
+Choose colors that remain distinct in light, dark, and forced-colors modes.
+Without a playhead, the component warns in the console if the resolved played
+and unplayed colors match.
+
 ## Scripting
 
 The component exposes three read-only properties: `audio` is the associated
-audio element (or `null`), `loading` indicates that waveform data is pending,
-and `waveformReady` indicates that a waveform has been drawn for the current
-range.
+`<audio>` element (or `null`), `loading` indicates that waveform data is 
+pending, and `waveformReady` indicates that a waveform has been drawn for 
+the current range.
 
-Call `refresh()` after adding or replacing the referenced audio element, after
-changing theme styles without a resize, or to retry failed analysis. Source,
-range, size, and system theme changes update automatically. On disconnection,
-the component removes its listeners and observers and stops animating; shared
-analysis may continue for other instances.
+Call `refresh()` after adding or replacing the referenced `<audio>` 
+element, after changing theme styles without a resize, or to retry failed analysis.
+Source, range, size, and system theme changes update automatically.
 
-Listen for these events on the component. Both bubble and cross shadow
-boundaries; neither is cancelable.
+These events both bubble and cross shadow boundaries; neither is cancelable:
 
 - `audio-progress:load`: waveform data is available. `event.detail.duration`
   is the recording’s duration in seconds. Changing a clip doesn’t fire another
@@ -180,18 +161,18 @@ set of peaks for drawing, but decoding itself still needs the full recording
 in memory. Very short clips have limited detail: the reduced waveform contains
 200 peaks per second.
 
-The component keeps a bounded cache of peaks in memory and can save them in
-IndexedDB for later visits. Remote audio uses its absolute URL as the cache
-identity. For a local file, provide a stable `cache-key`; a temporary blob URL
-alone is only cached in memory. An explicit key overrides the URL, so change
-it when the recording changes. Entries using different credential modes aren’t
-shared.
+The component keeps a bounded cache of peaks in memory and will try to save
+them in IndexedDB (if available) for later visits. Remote audio uses its absolute URL
+as the cache identity. For a local file, provide a stable `cache-key`; a temporary 
+blob URL alone is only cached in memory. An explicit key overrides the URL, so
+change it when the recording changes. Entries using different credential modes
+aren’t shared.
 
 Persistent entries expire after 30 days without use. For remote audio, the
 component checks server validators when available and refreshes changed
 recordings. If validation fails or validators aren’t available, it can use an
 unexpired entry. Responses marked `no-store` aren’t saved. Storage and
-revalidation failures report errors; in-memory operation can continue.
+revalidation failures report errors; in-memory operation continues.
 
 The cache stores peaks and metadata, not audio files. URLs and keys are stored
 as metadata, so don’t put secrets in them. The browser may evict the cache; it
