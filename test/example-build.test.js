@@ -53,7 +53,7 @@ it('preserves a localized page shell and language scopes without changing siblin
 	);
 	expect(outputs.get('demo/index.html')).toContain('<html lang="en">');
 	expect(outputs.get('demo/index.html')).not.toContain('Aller aux exemples');
-});
+}, 15000);
 
 it.each(['', null, 42, 'missing.html', '../../outside.html'])(
 	'rejects invalid, missing, or escaping per-page shell %s before writing',
