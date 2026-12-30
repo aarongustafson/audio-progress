@@ -7,6 +7,20 @@ export interface AudioProgressErrorDetail {
 	error: Error;
 }
 
+export interface AudioProgressMark {
+	/** Seconds from the start of the recording. */
+	time: number;
+	label?: string;
+	color?: string;
+}
+
+export interface AudioProgressHighlight {
+	start: number;
+	end: number;
+	label?: string;
+	color?: string;
+}
+
 export interface AudioProgressEventMap {
 	'audio-progress:load': CustomEvent<AudioProgressLoadDetail>;
 	'audio-progress:error': CustomEvent<AudioProgressErrorDetail>;
@@ -28,6 +42,33 @@ export class AudioProgressElement extends HTMLElement {
 	playhead: boolean;
 	get alignment(): string;
 	set alignment(value: string | null | undefined);
+	readonly marks: readonly Readonly<AudioProgressMark>[];
+	readonly highlight: Readonly<AudioProgressHighlight> | null;
+	addMark(mark: AudioProgressMark): Readonly<AudioProgressMark>;
+	removeMark(mark: AudioProgressMark): boolean;
+	removeAllMarks(): void;
+	addHighlight(
+		highlight: AudioProgressHighlight,
+	): Readonly<AudioProgressHighlight>;
+	removeHighlight(): boolean;
+	get markAddedMessage(): string | null;
+	set markAddedMessage(value: string | null | undefined);
+	get markRemovedMessage(): string | null;
+	set markRemovedMessage(value: string | null | undefined);
+	get marksRemovedMessage(): string | null;
+	set marksRemovedMessage(value: string | null | undefined);
+	get highlightAddedMessage(): string | null;
+	set highlightAddedMessage(value: string | null | undefined);
+	get highlightRemovedMessage(): string | null;
+	set highlightRemovedMessage(value: string | null | undefined);
+	get marksDescriptionMessage(): string | null;
+	set marksDescriptionMessage(value: string | null | undefined);
+	get markDescriptionMessage(): string | null;
+	set markDescriptionMessage(value: string | null | undefined);
+	get unlabeledMarkLabel(): string | null;
+	set unlabeledMarkLabel(value: string | null | undefined);
+	get unlabeledHighlightLabel(): string | null;
+	set unlabeledHighlightLabel(value: string | null | undefined);
 	readonly loading: boolean;
 	readonly waveformReady: boolean;
 	readonly audio: HTMLAudioElement | null;

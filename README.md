@@ -67,6 +67,28 @@ or if it fails.
 With reduced motion enabled, the component updates on media events instead of
 animating every frame.
 
+### Marks and highlights
+
+Marks are vertical lines that point out moments, like a chorus. You can have as
+many as you like. A highlight shades a stretch of the track, and there’s only
+one at a time. All times are in seconds:
+
+```html
+<audio-progress
+  for="song"
+  marks='[{ "time": 42, "label": "Chorus" }]'
+  highlight='{ "start": 60, "end": 90, "label": "Solo" }'
+></audio-progress>
+```
+
+Each mark needs a `time`, and a highlight needs a `start` and `end`. Both also
+accept an optional `label` and `color`. If you’ve clipped the track, marks
+outside the clip are hidden and the highlight is trimmed to fit.
+
+Screen reader users get the same information as a description on the progress
+element, and hear an announcement when you add or remove something with
+JavaScript. Times are spoken in words, like “1 minute, 5 seconds”.
+
 The component supports local blob URLs and HTTP(S) audio it can fetch and
 decode. Cross-origin audio requires CORS permission, even if the player can play
 it. Fetching uses `same-origin` credentials unless the audio element has
@@ -84,6 +106,11 @@ unknown or infinite duration aren’t supported for waveform analysis.
 | `cache-key` | `cacheKey`  | absent              | Stable identity for persistent local-file caching |
 | `playhead`  | `playhead`  | `false`             | Show a playhead instead of coloring played bars   |
 | `alignment` | `alignment` | `middle`            | Align bars at `top`, `middle`, or `bottom`        |
+| `marks`     | `marks`     | none                | JSON array of marks                               |
+| `highlight` | `highlight` | none                | JSON object describing the highlight              |
+
+The `marks` and `highlight` properties are read-only; change them with the
+[scripting methods](#scripting) or the attributes.
 
 Use `label` to translate the progress indicator or give it a name that fits your
 application. It can’t be empty.
@@ -92,23 +119,60 @@ The range must fit between zero and the duration. The `start` value must be
 equal to or greater than zero and `end` must be larger than `start`. Invalid
 configuration reports an error and leaves progress indeterminate until it’s corrected.
 
+### Translating messages
+
+You can change any of the sentences the component says, using an attribute or
+the matching property:
+
+| Attribute                   | Default                                     |
+| --------------------------- | ------------------------------------------- |
+| `mark-added-message`        | `{label} mark added at {time}`              |
+| `mark-removed-message`      | `{label} removed from {time}`               |
+| `marks-removed-message`     | `All marks removed`                         |
+| `highlight-added-message`   | `{label} highlighted from {start} to {end}` |
+| `highlight-removed-message` | `Highlight removed`                         |
+| `marks-description-message` | `Marks: {marks}`                            |
+| `mark-description-message`  | `{label} at {time}`                         |
+| `unlabeled-mark-label`      | `Untitled`                                  |
+| `unlabeled-highlight-label` | `Section`                                   |
+
+To translate every player on a page at once, add this before registering the
+component:
+
+```html
+<script type="application/json" data-audio-progress-config>
+  { "markAddedMessage": "Marca {label} añadida en {time}" }
+</script>
+```
+
+Attributes win over page settings. The nearest `lang` attribute determines how
+times are spoken, but it doesn’t translate your sentences. If you change `lang`
+or the page settings later, call `refresh()`.
+
 ## Styling
 
 The component defaults to a height of 5rem and renders inline. You can set the
 component’s width using CSS. Use these custom properties to control the waveform
 and the height of the display:
 
-| Property                          | Default      |
-| --------------------------------- | ------------ |
-| `--audio-progress-color`          | `CanvasText` |
-| `--audio-progress-background`     | `Canvas`     |
-| `--audio-progress-played-color`   | `#007ac2`    |
-| `--audio-progress-playhead-color` | `LinkText`   |
-| `--audio-progress-bar-width`      | `3px`        |
-| `--audio-progress-bar-gap`        | `2px`        |
-| `--audio-progress-bar-radius`     | `0px`        |
-| `--audio-progress-playhead-width` | `2px`        |
-| `--audio-progress-height`         | `5rem`       |
+| Property                           | Default                |
+| ---------------------------------- | ---------------------- |
+| `--audio-progress-color`           | `CanvasText`           |
+| `--audio-progress-background`      | `Canvas`               |
+| `--audio-progress-played-color`    | `#007ac2`              |
+| `--audio-progress-playhead-color`  | `LinkText`             |
+| `--audio-progress-bar-width`       | `3px`                  |
+| `--audio-progress-bar-gap`         | `2px`                  |
+| `--audio-progress-bar-radius`      | `0px`                  |
+| `--audio-progress-playhead-width`  | `2px`                  |
+| `--audio-progress-height`          | `5rem`                 |
+| `--audio-progress-mark-color`      | `#c2410c`              |
+| `--audio-progress-mark-width`      | `2px`                  |
+| `--audio-progress-highlight-color` | `rgb(255 176 0 / 35%)` |
+
+A `color` on an individual mark or highlight overrides these. In forced-colors
+mode, marks use the system highlight color and the highlight is shown as two
+edge lines.
 
 Widths must be positive CSS lengths; the gap and radius can be zero. In
 the default middle alignment, the radius value rounds both ends. With top or
@@ -135,7 +199,20 @@ The component exposes three read-only properties: `audio` is the associated
 pending, and `waveformReady` indicates that a waveform has been drawn for
 the current range.
 
-Call `refresh()` after adding or replacing the referenced `<audio>`
+To manage marks and the highlight:
+
+```js
+const player = document.querySelector('audio-progress');
+
+player.addMark({ time: 12, label: 'Verse' });
+player.removeMark({ time: 12, label: 'Verse' }); // Matches time and label
+player.removeAllMarks();
+player.addHighlight({ start: 30, end: 45 }); // Replaces any current highlight
+player.removeHighlight();
+```
+
+Invalid values throw a `TypeError`. `removeMark()` and `removeHighlight()`
+return `false` when there’s nothing to remove. after adding or replacing the referenced `<audio>`
 element, after changing theme styles without a resize, or to retry failed analysis.
 Source, range, size, and system theme changes update automatically.
 

@@ -28,6 +28,7 @@ it('keeps compiler and staged references portable with Windows-native relative p
 			`${pkg.name.split('/').at(-1)}.js`,
 			'waveform.js',
 			'waveform-cache.js',
+			'annotations.js',
 			'custom-elements.json',
 		])
 			await cp(file, join(root, file), { recursive: true });

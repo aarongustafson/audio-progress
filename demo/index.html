@@ -440,6 +440,84 @@ export function mount(root) {
 					</tabbed-interface>
 				</div>
 			</section>
+			<section class="demo-section" id="marks-and-highlight">
+				<h2>Mark and highlight moments</h2>
+				<p>
+					Want to point out parts of a recording? Add
+					<code>marks</code> for specific moments and a
+					<code>highlight</code> for a stretch of time. You can also
+					change them with JavaScript, and screen readers will hear
+					what changed.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Marks and highlight source code"
+								data-language="html"
+							><code>&lt;audio
+  id=&quot;marks-track&quot;
+  controls
+  preload=&quot;metadata&quot;
+  src=&quot;../examples/assets/sample.wav&quot;
+&gt;&lt;/audio&gt;
+<mark>&lt;audio-progress
+  for=&quot;marks-track&quot;
+  marks='[{ &quot;time&quot;: 2, &quot;label&quot;: &quot;Verse&quot; }]'
+  highlight='{ &quot;start&quot;: 4, &quot;end&quot;: 6, &quot;label&quot;: &quot;Chorus&quot; }'
+&gt;&lt;/audio-progress&gt;</mark>
+
+&lt;script type="module"&gt;
+<mark>const addMark = () =&gt;</mark>
+<mark>  progress.addMark({ time: audio.currentTime, label: 'Favorite' });</mark>
+<mark>const removeMarks = () =&gt; progress.removeAllMarks();</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div
+							class="demo"
+							data-demo-label="Marks and highlight example"
+						>
+							<audio
+								id="marks-track"
+								controls
+								preload="metadata"
+								src="../examples/assets/sample.wav"
+							></audio>
+							<audio-progress
+								for="marks-track"
+								marks='[{ "time": 2, "label": "Verse" }]'
+								highlight='{ "start": 4, "end": 6, "label": "Chorus" }'
+							></audio-progress>
+							<p>
+								<button type="button" data-add-mark disabled>
+									Mark this spot
+								</button>
+								<button
+									type="button"
+									data-remove-marks
+									disabled
+								>
+									Remove all marks
+								</button>
+							</p>
+							<noscript
+								>Marks and highlights require
+								JavaScript.</noscript
+							>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
 			<section class="demo-section" id="local-file">
 				<h2>Visualize a local file</h2>
 				<p>

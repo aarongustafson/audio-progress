@@ -134,6 +134,7 @@ async function fixture() {
 		'audio-progress.js',
 		'waveform.js',
 		'waveform-cache.js',
+		'annotations.js',
 		'custom-elements.json',
 	])
 		await cp(file, join(root, file), { recursive: true });
@@ -197,6 +198,7 @@ it('orders the main walkthrough from default through local audio', async () => {
 		'attribute-example',
 		'bottom-aligned-waveform',
 		'audio-sharing-waveform',
+		'marks-and-highlight',
 		'local-file',
 	]);
 	const playhead = template.content.querySelector(
@@ -240,6 +242,7 @@ it('preserves grouped examples in the top-level styled walkthrough order', async
 		'attribute-example',
 		'bottom-aligned-waveform',
 		'audio-sharing-waveform',
+		'marks-and-highlight',
 		'local-file',
 	]);
 });

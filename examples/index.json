@@ -12,6 +12,7 @@
 		"audio-progress.js",
 		"waveform.js",
 		"waveform-cache.js",
+		"annotations.js",
 		"custom-elements.json"
 	],
 	"styles": ["styles.css"],
@@ -43,6 +44,9 @@
 				},
 				{
 					"example": "sharing/example.json"
+				},
+				{
+					"example": "marks/example.json"
 				},
 				{
 					"example": "local/example.json"

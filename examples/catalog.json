@@ -14,6 +14,7 @@
 		"audio-progress.js",
 		"waveform.js",
 		"waveform-cache.js",
+		"annotations.js",
 		"custom-elements.json"
 	],
 	"examples": [
@@ -169,6 +170,39 @@
 			"styles": ".sharing-stage {\n\tpadding: 1rem;\n\tbackground: #181818;\n}\n\n.sharing-waveform {\n\tdisplay: block;\n\t--audio-progress-height: 7rem;\n\t--audio-progress-bar-width: 2px;\n\t--audio-progress-bar-gap: 1px;\n\t--audio-progress-bar-radius: 0px;\n\t--audio-progress-background: transparent;\n\t--audio-progress-color: #fff;\n\t--audio-progress-played-color: #f50;\n}\n",
 			"behavior": null,
 			"behaviorPath": null
+		},
+		{
+			"id": "marks-and-highlight",
+			"title": "Mark and highlight moments",
+			"description": "<p>\n\tWant to point out parts of a recording? Add <code>marks</code> for specific\n\tmoments and a <code>highlight</code> for a stretch of time. You can also\n\tchange them with JavaScript, and screen readers will hear what changed.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Marks and highlight source code",
+				"live": "Marks and highlight example"
+			},
+			"live": {
+				"html": "example.html",
+				"behavior": { "file": "behavior.js", "export": "mount" }
+			},
+			"sources": [
+				{
+					"file": "example.html",
+					"language": "html",
+					"code": "<audio\n  id=\"marks-track\"\n  controls\n  preload=\"metadata\"\n  src=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress\n  for=\"marks-track\"\n  marks='[{ \"time\": 2, \"label\": \"Verse\" }]'\n  highlight='{ \"start\": 4, \"end\": 6, \"label\": \"Chorus\" }'\n></audio-progress>",
+					"marked": "&lt;audio\n  id=&quot;marks-track&quot;\n  controls\n  preload=&quot;metadata&quot;\n  src=&quot;../examples/assets/sample.wav&quot;\n&gt;&lt;/audio&gt;\n<mark>&lt;audio-progress\n  for=&quot;marks-track&quot;\n  marks='[{ &quot;time&quot;: 2, &quot;label&quot;: &quot;Verse&quot; }]'\n  highlight='{ &quot;start&quot;: 4, &quot;end&quot;: 6, &quot;label&quot;: &quot;Chorus&quot; }'\n&gt;&lt;/audio-progress&gt;</mark>"
+				},
+				{
+					"file": "behavior.js",
+					"language": "javascript",
+					"code": "const addMark = () =>\n  progress.addMark({ time: audio.currentTime, label: 'Favorite' });\nconst removeMarks = () => progress.removeAllMarks();",
+					"marked": "<mark>const addMark = () =&gt;</mark>\n<mark>  progress.addMark({ time: audio.currentTime, label: 'Favorite' });</mark>\n<mark>const removeMarks = () =&gt; progress.removeAllMarks();</mark>"
+				}
+			],
+			"html": "<audio\n\tid=\"marks-track\"\n\tcontrols\n\tpreload=\"metadata\"\n\tsrc=\"../examples/assets/sample.wav\"\n></audio>\n<audio-progress\n\tfor=\"marks-track\"\n\tmarks='[{ \"time\": 2, \"label\": \"Verse\" }]'\n\thighlight='{ \"start\": 4, \"end\": 6, \"label\": \"Chorus\" }'\n></audio-progress>\n<p>\n\t<button type=\"button\" data-add-mark disabled>Mark this spot</button>\n\t<button type=\"button\" data-remove-marks disabled>Remove all marks</button>\n</p>\n<noscript>Marks and highlights require JavaScript.</noscript>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst audio = root.querySelector('audio');\n\tconst progress = root.querySelector('audio-progress');\n\tconst add = root.querySelector('[data-add-mark]');\n\tconst remove = root.querySelector('[data-remove-marks]');\n\tconst addMark = () =>\n\t\tprogress.addMark({ time: audio.currentTime, label: 'Favorite' });\n\tconst removeMarks = () => progress.removeAllMarks();\n\tadd.addEventListener('click', addMark);\n\tremove.addEventListener('click', removeMarks);\n\tadd.disabled = remove.disabled = false;\n\treturn () => {\n\t\tadd.removeEventListener('click', addMark);\n\t\tremove.removeEventListener('click', removeMarks);\n\t\tadd.disabled = remove.disabled = true;\n\t};\n}\n",
+			"behaviorPath": "../examples/marks/behavior.js"
 		},
 		{
 			"id": "local-file",

@@ -17,14 +17,32 @@ if (root0) {
 		);
 }
 const root1 = document
-	.getElementById('local-file')
+	.getElementById('marks-and-highlight')
 	?.querySelector(
 		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
 	);
 if (root1) {
-	import('../examples/local/behavior.js')
+	import('../examples/marks/behavior.js')
 		.then(({ mount: mount1 }) => {
 			if (root1.isConnected) mount1(root1);
+		})
+		.catch((error) =>
+			console.error(
+				'Example behavior could not load:',
+				'marks-and-highlight',
+				error,
+			),
+		);
+}
+const root2 = document
+	.getElementById('local-file')
+	?.querySelector(
+		':scope > .code-demo-pair > .demo, :scope > .code-demo-pair > tabbed-interface[data-demo-tabs] > .demo',
+	);
+if (root2) {
+	import('../examples/local/behavior.js')
+		.then(({ mount: mount2 }) => {
+			if (root2.isConnected) mount2(root2);
 		})
 		.catch((error) =>
 			console.error(

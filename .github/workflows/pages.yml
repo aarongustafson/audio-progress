@@ -15,6 +15,7 @@ on:
             - 'audio-progress.js'
             - 'waveform.js'
             - 'waveform-cache.js'
+            - 'annotations.js'
             - 'define.js'
             - 'index.js'
             - 'README.md'

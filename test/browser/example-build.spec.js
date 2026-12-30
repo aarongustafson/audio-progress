@@ -36,6 +36,7 @@ test.beforeAll(async () => {
 		`${pkg.name.split('/').at(-1)}.js`,
 		'waveform.js',
 		'waveform-cache.js',
+		'annotations.js',
 		'custom-elements.json',
 	])
 		await cp(file, join(documentRoot, file), { recursive: true });
