@@ -10,10 +10,10 @@
 The waveform is read-only; the player handles playback and seeking.
 
 ## Demos
-  
-- [Live demo](https://aarongustafson.github.io/audio-progress/demo/) ([source](aarongustafson/audio-progress/blob/main/demo/index.html)) 
-- [ESM CDN demo](https://aarongustafson.github.io/audio-progress/demo/esm.html) ([source](/aarongustafson/audio-progress/blob/main/demo/esm.html))
-- [Unpkg CDN demo](https://aarongustafson.github.io/audio-progress/demo/unpkg.html) ([source](/aarongustafson/audio-progress/blob/main/demo/unpkg.html))
+
+- [Live demo](https://aarongustafson.github.io/audio-progress/demo/) ([source](https://github.com/aarongustafson/audio-progress/blob/main/demo/index.html))
+- [ESM CDN demo](https://aarongustafson.github.io/audio-progress/demo/esm.html) ([source](https://github.com/aarongustafson/audio-progress/blob/main/demo/esm.html))
+- [Unpkg CDN demo](https://aarongustafson.github.io/audio-progress/demo/unpkg.html) ([source](https://github.com/aarongustafson/audio-progress/blob/main/demo/unpkg.html))
 
 ## Installation
 
@@ -54,7 +54,7 @@ registry isn’t available.
 The `for` attribute points to an `<audio>` element in the same document. When the
 component comes into view, it analyzes the recording and draws its waveform.
 The bars change color as the track plays. Add `playhead` if you’d rather see a
-moving line. Set `start` and `end` to show only part of the track, but be aware 
+moving line. Set `start` and `end` to show only part of the track, but be aware
 visual progress will only be shown within the clip.
 
 The component is not interactive—it doesn’t play, pause, or seek the audio. Keep
@@ -77,7 +77,7 @@ unknown or infinite duration aren’t supported for waveform analysis.
 
 | Attribute   | Property    | Default             | Purpose                                           |
 | ----------- | ----------- | ------------------- | ------------------------------------------------- |
-| `for`       | `htmlFor`   | absent              | `id` of the `<audio>` element                           |
+| `for`       | `htmlFor`   | absent              | `id` of the `<audio>` element                     |
 | `start`     | `start`     | `0`                 | Start of the displayed range, in seconds          |
 | `end`       | `end`       | audio duration      | End of the displayed range, in seconds            |
 | `label`     | `label`     | `Playback position` | Accessible name of the generated progress         |
@@ -88,14 +88,14 @@ unknown or infinite duration aren’t supported for waveform analysis.
 Use `label` to translate the progress indicator or give it a name that fits your
 application. It can’t be empty.
 
-The range must fit between zero and the duration. The `start`value  must be 
-equal to or greater than zero and `end`must be larger than `start`. Invalid 
+The range must fit between zero and the duration. The `start` value must be
+equal to or greater than zero and `end` must be larger than `start`. Invalid
 configuration reports an error and leaves progress indeterminate until it’s corrected.
 
 ## Styling
 
-The component defaults to a height of 5rem and renders inline. You can set the 
-component’s width using CSS. Use these custom properties control the waveform 
+The component defaults to a height of 5rem and renders inline. You can set the
+component’s width using CSS. Use these custom properties to control the waveform
 and the height of the display:
 
 | Property                          | Default      |
@@ -111,11 +111,11 @@ and the height of the display:
 | `--audio-progress-height`         | `5rem`       |
 
 Widths must be positive CSS lengths; the gap and radius can be zero. In
-the default middle alignment, the radius value rounds both ends. With top or 
-bottom alignment, it rounds the free end and leaves the anchored edge flat. 
+the default middle alignment, the radius value rounds both ends. With top or
+bottom alignment, it rounds the free end and leaves the anchored edge flat.
 The radius is limited to half the bar’s width and height.
 
-Each bar represents the peak across its width and the following gap, so 
+Each bar represents the peak across its width and the following gap, so
 wider spacing shows less detail. Played bars change color as playback
 passes their midpoint; the native progress value remains precise.
 
@@ -131,11 +131,11 @@ and unplayed colors match.
 ## Scripting
 
 The component exposes three read-only properties: `audio` is the associated
-`<audio>` element (or `null`), `loading` indicates that waveform data is 
-pending, and `waveformReady` indicates that a waveform has been drawn for 
+`<audio>` element (or `null`), `loading` indicates that waveform data is
+pending, and `waveformReady` indicates that a waveform has been drawn for
 the current range.
 
-Call `refresh()` after adding or replacing the referenced `<audio>` 
+Call `refresh()` after adding or replacing the referenced `<audio>`
 element, after changing theme styles without a resize, or to retry failed analysis.
 Source, range, size, and system theme changes update automatically.
 
@@ -163,7 +163,7 @@ in memory. Very short clips have limited detail: the reduced waveform contains
 
 The component keeps a bounded cache of peaks in memory and will try to save
 them in IndexedDB (if available) for later visits. Remote audio uses its absolute URL
-as the cache identity. For a local file, provide a stable `cache-key`; a temporary 
+as the cache identity. For a local file, provide a stable `cache-key`; a temporary
 blob URL alone is only cached in memory. An explicit key overrides the URL, so
 change it when the recording changes. Entries using different credential modes
 aren’t shared.
