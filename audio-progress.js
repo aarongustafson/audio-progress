@@ -341,11 +341,18 @@ export class AudioProgressElement extends HTMLElement {
 				if (!this._badTemplates.has(template)) {
 					this._badTemplates.add(template);
 					this._report('configuration', error);
+					if (this.getAttribute(name) !== template)
+						return this._message(name, values);
 				}
 				template = null;
 			}
 		}
-		if (!template?.trim()) template = this._pageMessages()[name];
+		if (!template?.trim()) {
+			const attribute = this.getAttribute(name);
+			template = this._pageMessages()[name];
+			if (this.getAttribute(name) !== attribute)
+				return this._message(name, values);
+		}
 		if (!template?.trim()) template = messages[name].text;
 		return fill(template, values);
 	}

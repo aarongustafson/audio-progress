@@ -122,6 +122,75 @@ describe('marks and highlight', () => {
 		expect(element.marks).toEqual([{ time: 2, label: 'Verse' }]);
 	});
 
+	it('uses a message attribute repaired by a configuration error listener', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { element, progress } = fixture({
+			lang: 'es',
+			marks: '[{"time":2,"label":"Verso"}]',
+		});
+		element.addEventListener('audio-progress:error', () => {
+			element.setAttribute(
+				'mark-description-message',
+				'Marca {label}: {time}',
+			);
+		});
+		element.setAttribute('mark-description-message', '{unknown}');
+		expect(description(progress)).toBe('Marks: Marca Verso: 2 segundos');
+		expect(error).toHaveBeenCalledOnce();
+	});
+
+	it('validates each replacement until the listener supplies a valid message', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { element, progress } = fixture({
+			marks: '[{"time":2,"label":"Verse"}]',
+		});
+		let reports = 0;
+		element.addEventListener('audio-progress:error', () => {
+			reports++;
+			element.setAttribute(
+				'mark-description-message',
+				reports === 1 ? '{another-unknown}' : 'Mark {label}: {time}',
+			);
+		});
+		element.setAttribute('mark-description-message', '{unknown}');
+		expect(description(progress)).toBe('Marks: Mark Verse: 2 seconds');
+		expect(reports).toBe(2);
+		expect(error).toHaveBeenCalledTimes(2);
+	});
+
+	it('uses a repaired announcement template in the current announcement', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { element } = fixture({ lang: 'es' });
+		element.setAttribute('mark-added-message', '{unknown}');
+		element.addEventListener('audio-progress:error', () => {
+			element.setAttribute('mark-added-message', 'Marca {label}: {time}');
+		});
+		element.addMark({ time: 2, label: 'Verso' });
+		expect(announced(element)).toEqual(['Marca Verso: 2 segundos']);
+		expect(error).toHaveBeenCalledOnce();
+	});
+
+	it('uses an element message set while reporting invalid page configuration', () => {
+		const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+		const config = document.createElement('script');
+		config.type = 'application/json';
+		config.setAttribute('data-audio-progress-config', '');
+		config.textContent = '{';
+		const { element, progress } = fixture({
+			marks: '[{"time":2,"label":"Verse"}]',
+		});
+		element.addEventListener('audio-progress:error', () => {
+			element.setAttribute(
+				'mark-description-message',
+				'Mark {label}: {time}',
+			);
+		});
+		document.body.append(config);
+		element.refresh();
+		expect(description(progress)).toBe('Marks: Mark Verse: 2 seconds');
+		expect(error).toHaveBeenCalledOnce();
+	});
+
 	it('announces changes made by method calls with spoken times', () => {
 		const { element } = fixture({
 			marks: '[{"time":1}]',

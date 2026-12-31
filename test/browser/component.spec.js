@@ -556,6 +556,33 @@ test('uses system colors for default marks and translucent highlights', async ({
 	}
 });
 
+test('preserves a message repaired synchronously by an error listener', async ({
+	page,
+}) => {
+	await serve(page);
+	const component = page.locator('audio-progress');
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	const errors = await component.evaluate((element) => {
+		element.lang = 'es';
+		element.setAttribute('marks', '[{"time":1,"label":"Verso"}]');
+		let count = 0;
+		element.addEventListener('audio-progress:error', (event) => {
+			if (event.detail.phase !== 'configuration') return;
+			count++;
+			element.setAttribute(
+				'mark-description-message',
+				'Marca {label}: {time}',
+			);
+		});
+		element.setAttribute('mark-description-message', '{unknown}');
+		return count;
+	});
+	expect(errors).toBe(1);
+	await expect(page.getByRole('progressbar')).toHaveAccessibleDescription(
+		'Marks: Marca Verso: 1 segundo',
+	);
+});
+
 test('draws marks and a trimmed highlight, and describes them', async ({
 	page,
 }) => {
