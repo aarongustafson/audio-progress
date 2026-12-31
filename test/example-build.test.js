@@ -930,7 +930,7 @@ it('refuses symlinked public runtime files instead of staging their targets', as
 	);
 });
 
-it('mounts only behavior roots present on the current demo page', async () => {
+it('finishes mounting present behavior roots before dependent modules execute', async () => {
 	const root = await fixture();
 	for (const name of ['basic', 'attribute']) {
 		const path = join(root, `examples/${name}/example.json`);
@@ -940,7 +940,7 @@ it('mounts only behavior roots present on the current demo page', async () => {
 		await writeFile(path, JSON.stringify(metadata));
 		await writeFile(
 			join(root, `examples/${name}/behavior.js`),
-			'export function mount(root) { root.mounts++; globalThis.behaviorMounted?.(); }\n',
+			'export function mount(root) { root.mounts++; }\n',
 		);
 	}
 	await buildExamples({ cwd: root });
@@ -956,9 +956,7 @@ globalThis.document = window.document;
 document.body.innerHTML = '<section id="attribute-example"><div class="code-demo-pair"><div class="demo"></div></div></section>';
 const root = document.querySelector('.demo');
 root.mounts = 0;
-const mounted = new Promise((resolve) => { globalThis.behaviorMounted = resolve; });
 await import('./demo/example-behaviors.js');
-await mounted;
 assert.equal(root.mounts, 1);
 await window.happyDOM.abort();`,
 		],
