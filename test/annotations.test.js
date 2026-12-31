@@ -85,6 +85,43 @@ describe('marks and highlight', () => {
 		expect(progress.value).toBe(30);
 	});
 
+	it.each([
+		['marks', '[', [], '[{"time":2,"label":"Verse"}]'],
+		['highlight', '{', null, '{"start":1,"end":3,"label":"Loop"}'],
+	])(
+		'lets error listeners inspect and repair an invalid %s attribute',
+		(name, invalid, fallback, repaired) => {
+			vi.spyOn(console, 'error').mockImplementation(() => {});
+			const { element, progress } = fixture();
+			const seen = [];
+			element.addEventListener('audio-progress:error', (event) => {
+				if (event.detail.phase !== 'configuration') return;
+				if (seen.length < 3) {
+					seen.push(null);
+					seen[seen.length - 1] = event.target[name];
+				}
+			});
+			element.setAttribute(name, invalid);
+			expect(seen).toEqual([fallback]);
+			element.setAttribute(name, repaired);
+			expect(element[name]).toEqual(JSON.parse(repaired));
+			expect(description(progress)).toContain(
+				name === 'marks' ? 'Verse at 2 seconds' : 'Loop highlighted',
+			);
+		},
+	);
+
+	it('keeps a synchronous annotation repair made by an error listener', () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { element, progress } = fixture();
+		element.addEventListener('audio-progress:error', () => {
+			element.setAttribute('marks', '[{"time":2,"label":"Verse"}]');
+		});
+		element.setAttribute('marks', '[');
+		expect(description(progress)).toBe('Marks: Verse at 2 seconds');
+		expect(element.marks).toEqual([{ time: 2, label: 'Verse' }]);
+	});
+
 	it('announces changes made by method calls with spoken times', () => {
 		const { element } = fixture({
 			marks: '[{"time":1}]',

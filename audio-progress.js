@@ -302,6 +302,7 @@ export class AudioProgressElement extends HTMLElement {
 		this._parsed ??= {};
 		if (this._parsed[name]?.raw !== raw) {
 			const parsed = { raw, value: null };
+			this._parsed[name] = parsed;
 			if (raw !== null) {
 				try {
 					parsed.value = convert(JSON.parse(raw));
@@ -309,7 +310,6 @@ export class AudioProgressElement extends HTMLElement {
 					this._report('configuration', error);
 				}
 			}
-			this._parsed[name] = parsed;
 		}
 		return this._parsed[name].value;
 	}
@@ -753,7 +753,7 @@ export class AudioProgressElement extends HTMLElement {
 			'Canvas',
 		);
 		context.fillRect(0, 0, this._canvas.width, this._canvas.height);
-		this._paintHighlight(context, markWidth);
+		if (!this._contrast?.matches) this._paintHighlight(context, markWidth);
 		this._paintMarks(markWidth);
 		context.fillStyle = this._color('--audio-progress-color', 'CanvasText');
 		this._headColor = this._color(
@@ -864,6 +864,7 @@ export class AudioProgressElement extends HTMLElement {
 		const { width, height } = this._marks;
 		const { start, end } = this._rangeValue;
 		context.clearRect(0, 0, width, height);
+		if (this._contrast?.matches) this._paintHighlight(context, markWidth);
 		for (const { time, color } of this.marks) {
 			if (time < start || time > end) continue;
 			context.fillStyle = this._itemColor(
