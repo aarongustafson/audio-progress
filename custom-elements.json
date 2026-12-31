@@ -198,6 +198,78 @@
 						},
 						{
 							"kind": "field",
+							"name": "markAddedMessage",
+							"attribute": "mark-added-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored mark-added announcement template, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "markRemovedMessage",
+							"attribute": "mark-removed-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored mark-removed announcement template, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "marksRemovedMessage",
+							"attribute": "marks-removed-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored all-marks-removed announcement, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "highlightAddedMessage",
+							"attribute": "highlight-added-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored highlight announcement and description template, or null when absent. Messages fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "highlightRemovedMessage",
+							"attribute": "highlight-removed-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored highlight-removed announcement, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "marksDescriptionMessage",
+							"attribute": "marks-description-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored marks description template, or null when absent. Descriptions fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "markDescriptionMessage",
+							"attribute": "mark-description-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored individual mark description template, or null when absent. Descriptions fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "unlabeledMarkLabel",
+							"attribute": "unlabeled-mark-label",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored label for an unlabeled mark, or null when absent. Descriptions and announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "unlabeledHighlightLabel",
+							"attribute": "unlabeled-highlight-label",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored label for an unlabeled highlight, or null when absent. Descriptions and announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
 							"name": "loading",
 							"readonly": true,
 							"type": { "text": "boolean" },

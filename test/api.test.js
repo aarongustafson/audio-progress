@@ -1,6 +1,19 @@
 import { readFile } from 'node:fs/promises';
 import { describe, it, expect } from 'vitest';
 import * as entry from '../index.js';
+import '../define.js';
+
+const localizationFields = [
+	['mark-added-message', 'markAddedMessage'],
+	['mark-removed-message', 'markRemovedMessage'],
+	['marks-removed-message', 'marksRemovedMessage'],
+	['highlight-added-message', 'highlightAddedMessage'],
+	['highlight-removed-message', 'highlightRemovedMessage'],
+	['marks-description-message', 'marksDescriptionMessage'],
+	['mark-description-message', 'markDescriptionMessage'],
+	['unlabeled-mark-label', 'unlabeledMarkLabel'],
+	['unlabeled-highlight-label', 'unlabeledHighlightLabel'],
+];
 
 describe('published API', () => {
 	it('keeps the manifest, declaration, runtime, and published module graph aligned', async () => {
@@ -23,6 +36,27 @@ describe('published API', () => {
 				),
 			).toBeDefined();
 			expect(declaration).toContain(name);
+		}
+		for (const { name, fieldName } of component.attributes) {
+			if (!fieldName) continue;
+			expect(component.members).toContainEqual(
+				expect.objectContaining({
+					kind: 'field',
+					name: fieldName,
+					attribute: name,
+				}),
+			);
+		}
+		for (const [attribute, name] of localizationFields) {
+			expect(component.members).toContainEqual(
+				expect.objectContaining({
+					kind: 'field',
+					name,
+					attribute,
+					reflects: true,
+					type: { text: 'string | null' },
+				}),
+			);
 		}
 		expect(component.cssProperties.map(({ name }) => name)).toEqual(
 			expect.arrayContaining([
@@ -63,4 +97,22 @@ describe('published API', () => {
 				expect(module[item.name]).toBeTypeOf('function');
 		}
 	});
+
+	it.each(localizationFields)(
+		'reflects the authored %s localization value through %s',
+		(attribute, property) => {
+			const element = document.createElement('audio-progress');
+			expect(element[property]).toBeNull();
+			element[property] = 'authored value';
+			expect(element.getAttribute(attribute)).toBe('authored value');
+			element.setAttribute(attribute, 'updated value');
+			expect(element[property]).toBe('updated value');
+			element[property] = null;
+			expect(element.hasAttribute(attribute)).toBe(false);
+			element[property] = 'another value';
+			element[property] = undefined;
+			expect(element.hasAttribute(attribute)).toBe(false);
+			expect(element[property]).toBeNull();
+		},
+	);
 });
