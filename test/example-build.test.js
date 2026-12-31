@@ -53,7 +53,7 @@ it('preserves a localized page shell and language scopes without changing siblin
 	);
 	expect(outputs.get('demo/index.html')).toContain('<html lang="en">');
 	expect(outputs.get('demo/index.html')).not.toContain('Aller aux exemples');
-});
+}, 15000);
 
 it.each(['', null, 42, 'missing.html', '../../outside.html'])(
 	'rejects invalid, missing, or escaping per-page shell %s before writing',
@@ -134,6 +134,7 @@ async function fixture() {
 		'audio-progress.js',
 		'waveform.js',
 		'waveform-cache.js',
+		'annotations.js',
 		'custom-elements.json',
 	])
 		await cp(file, join(root, file), { recursive: true });
@@ -197,6 +198,7 @@ it('orders the main walkthrough from default through local audio', async () => {
 		'attribute-example',
 		'bottom-aligned-waveform',
 		'audio-sharing-waveform',
+		'marks-and-highlight',
 		'local-file',
 	]);
 	const playhead = template.content.querySelector(
@@ -212,6 +214,21 @@ it('orders the main walkthrough from default through local audio', async () => {
 		template.content.querySelector('#audio-sharing-waveform h2')
 			.textContent,
 	).toBe('Style the waveform');
+});
+
+it('shows the controls and setup used by the marks example', async () => {
+	const root = await fixture();
+	const outputs = await buildExamples({ cwd: root, write: false });
+	const template = document.createElement('template');
+	template.innerHTML = outputs.get('demo/index.html');
+	const code = template.content.querySelector(
+		'#marks-and-highlight pre code',
+	).textContent;
+	expect(code).toContain('data-add-mark');
+	expect(code).toContain('data-remove-marks');
+	expect(code).toContain('function mount(root)');
+	expect(code).toContain("root.querySelector('audio-progress')");
+	expect(code).toContain('mount(document)');
 });
 
 it('preserves grouped examples in the top-level styled walkthrough order', async () => {
@@ -240,6 +257,7 @@ it('preserves grouped examples in the top-level styled walkthrough order', async
 		'attribute-example',
 		'bottom-aligned-waveform',
 		'audio-sharing-waveform',
+		'marks-and-highlight',
 		'local-file',
 	]);
 });

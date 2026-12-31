@@ -1,0 +1,16 @@
+<audio
+	id="marks-track"
+	controls
+	preload="metadata"
+	src="../examples/assets/sample.wav"
+></audio>
+<audio-progress
+	for="marks-track"
+	marks='[{ "time": 2, "label": "Verse" }]'
+	highlight='{ "start": 4, "end": 6, "label": "Chorus" }'
+></audio-progress>
+<p>
+	<button type="button" data-add-mark disabled>Mark this spot</button>
+	<button type="button" data-remove-marks disabled>Remove all marks</button>
+</p>
+<noscript>Marks and highlights require JavaScript.</noscript>

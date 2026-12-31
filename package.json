@@ -46,6 +46,7 @@
 		"audio-progress.js",
 		"waveform.js",
 		"waveform-cache.js",
+		"annotations.js",
 		"audio-progress.d.ts",
 		"define.js",
 		"define.d.ts",

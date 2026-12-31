@@ -1,0 +1,23 @@
+{
+	"id": "marks-and-highlight",
+	"title": "Mark and highlight moments",
+	"description": "description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Marks and highlight source code",
+		"live": "Marks and highlight example"
+	},
+	"live": {
+		"html": "example.html",
+		"behavior": { "file": "behavior.js", "export": "mount" }
+	},
+	"sources": [
+		{ "file": "example.html", "language": "html", "include": ["L1-L15"] },
+		{
+			"file": "behavior.js",
+			"language": "javascript",
+			"highlight": ["L6-L8"]
+		}
+	]
+}

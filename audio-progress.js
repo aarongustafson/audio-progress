@@ -1,5 +1,20 @@
 import { loadWaveform } from './waveform-cache.js';
+import {
+	checkTemplate,
+	fill,
+	messages,
+	parsePageMessages,
+	spokenTime,
+	toHighlight,
+	toMark,
+	toMarks,
+} from './annotations.js';
 export { clearWaveformCache } from './waveform-cache.js';
+
+const camelCase = (name) =>
+	name.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
+const annotationAttributes = ['marks', 'highlight', ...Object.keys(messages)];
+let descriptions = 0;
 
 const events = [
 	'timeupdate',
@@ -22,6 +37,10 @@ const styles = `
 .audio-progress-view[data-rtl] canvas { transform:scaleX(-1); }
 .audio-progress-view [data-audio-progress-playhead] { position:absolute; inset:0; }
 .audio-progress-view:not([data-ready]) [data-audio-progress-playhead] { display:none; }
+.audio-progress-view [data-audio-progress-marks] { position:absolute; inset:0; pointer-events:none; }
+.audio-progress-view:not([data-ready]) [data-audio-progress-marks] { display:none; }
+.audio-progress-view[data-playhead] [data-audio-progress-playhead] { z-index:1; }
+.audio-progress-view [role="status"] { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
 .audio-progress-view progress { inline-size:100%; }
 .audio-progress-view[data-ready]:not([data-native-fallback]) progress { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
 .audio-progress-view [hidden] { display:none !important; }
@@ -37,6 +56,20 @@ const styles = `
  * @attr {string} cache-key - Stable identity for persistent local-file caching.
  * @attr {boolean} playhead - Show a playhead instead of coloring played bars.
  * @attr {string} alignment - Align bars at the top, middle, or bottom; defaults to middle.
+ * @attr {string} marks - JSON array of { time, label?, color? } objects; times in seconds.
+ * @attr {string} highlight - JSON { start, end, label?, color? } object; times in seconds.
+ * @attr {string} mark-added-message - Announcement template using {label} and {time}.
+ * @attr {string} mark-removed-message - Announcement template using {label} and {time}.
+ * @attr {string} marks-removed-message - Announcement after removing all marks.
+ * @attr {string} highlight-added-message - Template using {label}, {start}, and {end}.
+ * @attr {string} highlight-removed-message - Announcement after removing the highlight.
+ * @attr {string} marks-description-message - Description template using {marks}.
+ * @attr {string} mark-description-message - Template for each described mark, using {label} and {time}.
+ * @attr {string} unlabeled-mark-label - Name for a mark without a label.
+ * @attr {string} unlabeled-highlight-label - Name for a highlight without a label.
+ * @cssprop [--audio-progress-mark-color=LinkText] - Mark line color.
+ * @cssprop [--audio-progress-mark-width=2px] - Mark line width.
+ * @cssprop [--audio-progress-highlight-color=color-mix(in srgb, Mark 33%, transparent)] - Highlight background.
  * @fires audio-progress:load - Waveform data available, with { duration }.
  * @fires audio-progress:error - Observable failure, with { phase, error }.
  * @cssprop [--audio-progress-color=CanvasText] - Waveform color.
@@ -59,6 +92,7 @@ export class AudioProgressElement extends HTMLElement {
 			'cache-key',
 			'playhead',
 			'alignment',
+			...annotationAttributes,
 		];
 	}
 
@@ -80,6 +114,7 @@ export class AudioProgressElement extends HTMLElement {
 			'cacheKey',
 			'playhead',
 			'alignment',
+			...Object.keys(messages).map(camelCase),
 		])
 			this._upgradeProperty(name);
 		this._createView();
@@ -134,8 +169,15 @@ export class AudioProgressElement extends HTMLElement {
 	}
 
 	attributeChangedCallback(name, oldValue, newValue) {
-		if (oldValue === newValue || !this.isConnected || this._scheduled)
+		if (oldValue === newValue || !this.isConnected) return;
+		// Applied at once, without retrying or reloading the waveform.
+		if (annotationAttributes.includes(name)) {
+			if (!this._view) return;
+			this._describe();
+			if (name === 'marks' || name === 'highlight') this._paint();
 			return;
+		}
+		if (this._scheduled) return;
 		this._scheduled = true;
 		queueMicrotask(() => {
 			this._scheduled = false;
@@ -189,6 +231,57 @@ export class AudioProgressElement extends HTMLElement {
 	set alignment(value) {
 		this._set('alignment', value);
 	}
+	get marks() {
+		return this._annotation('marks', toMarks) ?? Object.freeze([]);
+	}
+	get highlight() {
+		return this._annotation('highlight', toHighlight);
+	}
+
+	/** Add a mark and return the stored copy. */
+	addMark(mark) {
+		const added = toMark(mark);
+		this.setAttribute('marks', JSON.stringify([...this.marks, added]));
+		this._announce('mark-added-message', this._markValues(added));
+		return this.marks.at(-1);
+	}
+
+	/** Remove the first mark with the same time and label. */
+	removeMark(mark) {
+		const target = toMark(mark);
+		const marks = [...this.marks];
+		const index = marks.findIndex(
+			({ time, label }) => time === target.time && label === target.label,
+		);
+		if (index < 0) return false;
+		const [removed] = marks.splice(index, 1);
+		if (marks.length) this.setAttribute('marks', JSON.stringify(marks));
+		else this.removeAttribute('marks');
+		this._announce('mark-removed-message', this._markValues(removed));
+		return true;
+	}
+
+	removeAllMarks() {
+		const hadMarks = this.marks.length > 0;
+		this.removeAttribute('marks');
+		if (hadMarks) this._announce('marks-removed-message');
+	}
+
+	/** Set the highlight, replacing any existing one, and return the stored copy. */
+	addHighlight(highlight) {
+		const added = toHighlight(highlight);
+		this.setAttribute('highlight', JSON.stringify(added));
+		this._announce('highlight-added-message', this._highlightValues(added));
+		return this.highlight;
+	}
+
+	removeHighlight() {
+		const hadHighlight = this.highlight !== null;
+		this.removeAttribute('highlight');
+		if (hadHighlight) this._announce('highlight-removed-message');
+		return hadHighlight;
+	}
+
 	get loading() {
 		return this._loading;
 	}
@@ -202,6 +295,141 @@ export class AudioProgressElement extends HTMLElement {
 	_set(name, value) {
 		if (value === null || value === undefined) this.removeAttribute(name);
 		else this.setAttribute(name, String(value));
+	}
+
+	_annotation(name, convert) {
+		const raw = this.getAttribute(name);
+		this._parsed ??= {};
+		if (this._parsed[name]?.raw !== raw) {
+			const parsed = { raw, value: null };
+			this._parsed[name] = parsed;
+			if (raw !== null) {
+				try {
+					parsed.value = convert(JSON.parse(raw));
+				} catch (error) {
+					this._report('configuration', error);
+				}
+			}
+		}
+		return this._parsed[name].value;
+	}
+
+	_pageMessages() {
+		const scripts = this.ownerDocument.querySelectorAll(
+			'[data-audio-progress-config]',
+		);
+		if (!scripts.length) return {};
+		const raw = [...scripts].map((script) => script.outerHTML).join('');
+		if (this._page?.raw !== raw) {
+			this._page = { raw, value: {} };
+			try {
+				this._page.value = parsePageMessages(scripts);
+			} catch (error) {
+				this._report('configuration', error);
+			}
+		}
+		return this._page.value;
+	}
+
+	_message(name, values = {}) {
+		let template = this.getAttribute(name);
+		if (template?.trim()) {
+			try {
+				checkTemplate(name, template);
+			} catch (error) {
+				this._badTemplates ??= new Set();
+				if (!this._badTemplates.has(template)) {
+					this._badTemplates.add(template);
+					this._report('configuration', error);
+					if (this.getAttribute(name) !== template)
+						return this._message(name, values);
+				}
+				template = null;
+			}
+		}
+		if (!template?.trim()) {
+			const attribute = this.getAttribute(name);
+			template = this._pageMessages()[name];
+			if (this.getAttribute(name) !== attribute)
+				return this._message(name, values);
+		}
+		if (!template?.trim()) template = messages[name].text;
+		return fill(template, values);
+	}
+
+	_time(seconds) {
+		let node = this;
+		while (node && !node.getAttribute?.('lang'))
+			node = node.parentElement || node.getRootNode().host;
+		try {
+			return spokenTime(seconds, node?.getAttribute('lang') || 'en');
+		} catch {
+			return spokenTime(seconds, 'en');
+		}
+	}
+
+	_markValues({ time, label }) {
+		return {
+			label: label ?? this._message('unlabeled-mark-label'),
+			time: this._time(time),
+		};
+	}
+
+	_highlightValues({ start, end, label }) {
+		return {
+			label: label ?? this._message('unlabeled-highlight-label'),
+			start: this._time(start),
+			end: this._time(end),
+		};
+	}
+
+	_describe() {
+		const parts = [];
+		const marks = [...this.marks].sort((a, b) => a.time - b.time);
+		if (marks.length)
+			parts.push(
+				this._message('marks-description-message', {
+					marks: marks
+						.map((mark) =>
+							this._message(
+								'mark-description-message',
+								this._markValues(mark),
+							),
+						)
+						.join('; '),
+				}),
+			);
+		if (this.highlight)
+			parts.push(
+				this._message(
+					'highlight-added-message',
+					this._highlightValues(this.highlight),
+				),
+			);
+		this._description.textContent = parts.join('. ');
+		if (parts.length)
+			this._progress.setAttribute(
+				'aria-describedby',
+				this._description.id,
+			);
+		else this._progress.removeAttribute('aria-describedby');
+	}
+
+	_announce(name, values) {
+		if (!this.isConnected || !this._view) return;
+		const message = this._message(name, values);
+		if (typeof this.ariaNotify === 'function') {
+			this.ariaNotify(message);
+			return;
+		}
+		if (!this._pending) {
+			this._pending = [];
+			queueMicrotask(() => {
+				this._status.textContent = this._pending.join('. ');
+				this._pending = null;
+			});
+		}
+		this._pending.push(message);
 	}
 
 	_upgradeProperty(name) {
@@ -221,7 +449,9 @@ export class AudioProgressElement extends HTMLElement {
 		this._canvas = document.createElement('canvas');
 		this._playhead = document.createElement('canvas');
 		this._playhead.setAttribute('data-audio-progress-playhead', '');
-		for (const canvas of [this._canvas, this._playhead]) {
+		this._marks = document.createElement('canvas');
+		this._marks.setAttribute('data-audio-progress-marks', '');
+		for (const canvas of [this._canvas, this._playhead, this._marks]) {
 			canvas.setAttribute('aria-hidden', 'true');
 			canvas.hidden = true;
 		}
@@ -229,13 +459,23 @@ export class AudioProgressElement extends HTMLElement {
 		this._colors.setAttribute('aria-hidden', 'true');
 		this._colors.style.cssText =
 			'position:absolute;visibility:hidden;pointer-events:none;height:0;left:0;top:0;';
+		this._description = document.createElement('span');
+		this._description.id = `audio-progress-description-${++descriptions}-${Math.random().toString(36).slice(2, 7)}`;
+		this._description.hidden = true;
+		this._status = document.createElement('span');
+		this._status.setAttribute('role', 'status');
 		this._view.append(
 			style,
 			this._canvas,
 			this._playhead,
+			this._marks,
 			this._progress,
 			this._colors,
+			this._description,
 		);
+		// Live regions must exist before their first message.
+		if (typeof this.ariaNotify !== 'function')
+			this._view.append(this._status);
 		this.append(this._view);
 	}
 
@@ -270,6 +510,7 @@ export class AudioProgressElement extends HTMLElement {
 			}
 		}
 		this._progress.setAttribute('aria-label', this.label);
+		this._describe();
 		this._onMedia();
 		this._paint();
 	}
@@ -453,7 +694,7 @@ export class AudioProgressElement extends HTMLElement {
 		const logicalHeight = height || 80;
 		if (!(logicalWidth > 0)) return;
 		const ratio = devicePixelRatio || 1;
-		for (const canvas of [this._canvas, this._playhead]) {
+		for (const canvas of [this._canvas, this._playhead, this._marks]) {
 			canvas.width = Math.max(
 				1,
 				Math.round((width || logicalWidth) * ratio),
@@ -474,7 +715,14 @@ export class AudioProgressElement extends HTMLElement {
 		let barWidth;
 		let barGap;
 		let barRadius;
+		let markWidth;
 		try {
+			markWidth = Math.max(
+				1,
+				Math.round(
+					this._length('--audio-progress-mark-width', '2px') * ratio,
+				),
+			);
 			barWidth = Math.max(
 				1,
 				Math.round(
@@ -512,6 +760,8 @@ export class AudioProgressElement extends HTMLElement {
 			'Canvas',
 		);
 		context.fillRect(0, 0, this._canvas.width, this._canvas.height);
+		if (!this._contrast?.matches) this._paintHighlight(context, markWidth);
+		this._paintMarks(markWidth);
 		context.fillStyle = this._color('--audio-progress-color', 'CanvasText');
 		this._headColor = this._color(
 			'--audio-progress-playhead-color',
@@ -578,8 +828,64 @@ export class AudioProgressElement extends HTMLElement {
 			}
 		}
 		this._canvas.hidden = false;
+		this._marks.hidden = false;
+		this._view.toggleAttribute('data-playhead', this.playhead);
 		this._view.setAttribute('data-ready', '');
 		this._paintPlayhead();
+	}
+
+	_position(time) {
+		const { start, end } = this._rangeValue;
+		return ((time - start) / (end - start)) * this._canvas.width;
+	}
+
+	_itemColor(color, property, fallback) {
+		if (this._contrast?.matches) return this._color('--_none', 'Highlight');
+		if (!color) return this._color(property, fallback);
+		this._colors.style.color = color;
+		return getComputedStyle(this._colors).color;
+	}
+
+	_paintHighlight(context, edgeWidth) {
+		const highlight = this.highlight;
+		if (!highlight) return;
+		const from = Math.max(0, this._position(highlight.start));
+		const to = Math.min(this._canvas.width, this._position(highlight.end));
+		if (to <= from) return;
+		context.fillStyle = this._itemColor(
+			highlight.color,
+			'--audio-progress-highlight-color',
+			'color-mix(in srgb, Mark 33%, transparent)',
+		);
+		const { height } = this._canvas;
+		// A solid fill could hide the bars in forced colors, so draw edges.
+		if (this._contrast?.matches) {
+			context.fillRect(from, 0, edgeWidth, height);
+			context.fillRect(to - edgeWidth, 0, edgeWidth, height);
+		} else context.fillRect(from, 0, to - from, height);
+	}
+
+	_paintMarks(markWidth) {
+		const context = this._marks.getContext('2d');
+		if (!context) return;
+		const { width, height } = this._marks;
+		const { start, end } = this._rangeValue;
+		context.clearRect(0, 0, width, height);
+		if (this._contrast?.matches) this._paintHighlight(context, markWidth);
+		for (const { time, color } of this.marks) {
+			if (time < start || time > end) continue;
+			context.fillStyle = this._itemColor(
+				color,
+				'--audio-progress-mark-color',
+				'LinkText',
+			);
+			context.fillRect(
+				Math.min(width - markWidth, this._position(time)),
+				0,
+				markWidth,
+				height,
+			);
+		}
 	}
 
 	_paintPlayhead() {
@@ -652,4 +958,16 @@ export class AudioProgressElement extends HTMLElement {
 			}),
 		);
 	}
+}
+
+for (const name of Object.keys(messages)) {
+	Object.defineProperty(AudioProgressElement.prototype, camelCase(name), {
+		configurable: true,
+		get() {
+			return this.getAttribute(name);
+		},
+		set(value) {
+			this._set(name, value);
+		},
+	});
 }

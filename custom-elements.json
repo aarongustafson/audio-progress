@@ -58,6 +58,81 @@
 							"type": { "text": "'top' | 'middle' | 'bottom'" },
 							"default": "\"middle\"",
 							"description": "Align bars at the top, middle, or bottom; defaults to middle."
+						},
+						{
+							"name": "marks",
+							"fieldName": "marks",
+							"type": { "text": "string" },
+							"description": "JSON array of { time, label?, color? } objects; times in seconds."
+						},
+						{
+							"name": "highlight",
+							"fieldName": "highlight",
+							"type": { "text": "string" },
+							"description": "JSON { start, end, label?, color? } object; times in seconds."
+						},
+						{
+							"name": "mark-added-message",
+							"fieldName": "markAddedMessage",
+							"type": { "text": "string" },
+							"default": "\"{label} mark added at {time}\"",
+							"description": "Announcement template using {label} and {time}."
+						},
+						{
+							"name": "mark-removed-message",
+							"fieldName": "markRemovedMessage",
+							"type": { "text": "string" },
+							"default": "\"{label} removed from {time}\"",
+							"description": "Announcement template using {label} and {time}."
+						},
+						{
+							"name": "marks-removed-message",
+							"fieldName": "marksRemovedMessage",
+							"type": { "text": "string" },
+							"default": "\"All marks removed\"",
+							"description": "Announcement after removing all marks."
+						},
+						{
+							"name": "highlight-added-message",
+							"fieldName": "highlightAddedMessage",
+							"type": { "text": "string" },
+							"default": "\"{label} highlighted from {start} to {end}\"",
+							"description": "Announcement and description template using {label}, {start}, and {end}."
+						},
+						{
+							"name": "highlight-removed-message",
+							"fieldName": "highlightRemovedMessage",
+							"type": { "text": "string" },
+							"default": "\"Highlight removed\"",
+							"description": "Announcement after removing the highlight."
+						},
+						{
+							"name": "marks-description-message",
+							"fieldName": "marksDescriptionMessage",
+							"type": { "text": "string" },
+							"default": "\"Marks: {marks}\"",
+							"description": "Description template using {marks}."
+						},
+						{
+							"name": "mark-description-message",
+							"fieldName": "markDescriptionMessage",
+							"type": { "text": "string" },
+							"default": "\"{label} at {time}\"",
+							"description": "Template for each described mark, using {label} and {time}."
+						},
+						{
+							"name": "unlabeled-mark-label",
+							"fieldName": "unlabeledMarkLabel",
+							"type": { "text": "string" },
+							"default": "\"Untitled\"",
+							"description": "Name for a mark without a label."
+						},
+						{
+							"name": "unlabeled-highlight-label",
+							"fieldName": "unlabeledHighlightLabel",
+							"type": { "text": "string" },
+							"default": "\"Section\"",
+							"description": "Name for a highlight without a label."
 						}
 					],
 					"members": [
@@ -123,6 +198,78 @@
 						},
 						{
 							"kind": "field",
+							"name": "markAddedMessage",
+							"attribute": "mark-added-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored mark-added announcement template, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "markRemovedMessage",
+							"attribute": "mark-removed-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored mark-removed announcement template, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "marksRemovedMessage",
+							"attribute": "marks-removed-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored all-marks-removed announcement, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "highlightAddedMessage",
+							"attribute": "highlight-added-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored highlight announcement and description template, or null when absent. Messages fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "highlightRemovedMessage",
+							"attribute": "highlight-removed-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored highlight-removed announcement, or null when absent. Announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "marksDescriptionMessage",
+							"attribute": "marks-description-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored marks description template, or null when absent. Descriptions fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "markDescriptionMessage",
+							"attribute": "mark-description-message",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored individual mark description template, or null when absent. Descriptions fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "unlabeledMarkLabel",
+							"attribute": "unlabeled-mark-label",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored label for an unlabeled mark, or null when absent. Descriptions and announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
+							"name": "unlabeledHighlightLabel",
+							"attribute": "unlabeled-highlight-label",
+							"reflects": true,
+							"type": { "text": "string | null" },
+							"description": "Authored label for an unlabeled highlight, or null when absent. Descriptions and announcements fall back to page configuration or the default."
+						},
+						{
+							"kind": "field",
 							"name": "loading",
 							"readonly": true,
 							"type": { "text": "boolean" },
@@ -150,6 +297,76 @@
 							"name": "refresh",
 							"description": "Rebind references, retry failed analysis, or redraw after CSS changes.",
 							"return": { "type": { "text": "void" } }
+						},
+						{
+							"kind": "field",
+							"name": "marks",
+							"attribute": "marks",
+							"readonly": true,
+							"type": { "text": "readonly AudioProgressMark[]" },
+							"default": "[]",
+							"description": "Frozen copy of the current marks."
+						},
+						{
+							"kind": "field",
+							"name": "highlight",
+							"attribute": "highlight",
+							"readonly": true,
+							"type": { "text": "AudioProgressHighlight | null" },
+							"default": "null",
+							"description": "Frozen copy of the current highlight."
+						},
+						{
+							"kind": "method",
+							"name": "addMark",
+							"description": "Add a mark, announce it, and return the stored copy. Throws TypeError for invalid input.",
+							"parameters": [
+								{
+									"name": "mark",
+									"type": { "text": "AudioProgressMark" }
+								}
+							],
+							"return": {
+								"type": { "text": "AudioProgressMark" }
+							}
+						},
+						{
+							"kind": "method",
+							"name": "removeMark",
+							"description": "Remove the first mark with the same time and label.",
+							"parameters": [
+								{
+									"name": "mark",
+									"type": { "text": "AudioProgressMark" }
+								}
+							],
+							"return": { "type": { "text": "boolean" } }
+						},
+						{
+							"kind": "method",
+							"name": "removeAllMarks",
+							"description": "Remove every mark.",
+							"return": { "type": { "text": "void" } }
+						},
+						{
+							"kind": "method",
+							"name": "addHighlight",
+							"description": "Set or replace the highlight and return the stored copy. Throws TypeError for invalid input.",
+							"parameters": [
+								{
+									"name": "highlight",
+									"type": { "text": "AudioProgressHighlight" }
+								}
+							],
+							"return": {
+								"type": { "text": "AudioProgressHighlight" }
+							}
+						},
+						{
+							"kind": "method",
+							"name": "removeHighlight",
+							"description": "Remove the highlight, returning whether one existed.",
+							"return": { "type": { "text": "boolean" } }
 						}
 					],
 					"events": [
@@ -213,6 +430,21 @@
 							"name": "--audio-progress-height",
 							"default": "5rem",
 							"description": "Visualization height."
+						},
+						{
+							"name": "--audio-progress-mark-color",
+							"default": "LinkText",
+							"description": "Mark line color."
+						},
+						{
+							"name": "--audio-progress-mark-width",
+							"default": "2px",
+							"description": "Mark line width."
+						},
+						{
+							"name": "--audio-progress-highlight-color",
+							"default": "color-mix(in srgb, Mark 33%, transparent)",
+							"description": "Highlight background."
 						}
 					]
 				}

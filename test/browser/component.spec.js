@@ -7,6 +7,7 @@ const modules = Object.fromEntries(
 			'audio-progress.js',
 			'waveform.js',
 			'waveform-cache.js',
+			'annotations.js',
 			'index.js',
 			'define.js',
 		].map(async (name) => [
@@ -492,6 +493,298 @@ test('discards late results for a replaced source and disconnects without duplic
 	await expect(page.locator('[data-ready]')).toHaveCount(1);
 	expect(await page.evaluate(() => window.loads)).toBe(1);
 	await expect(page.getByRole('progressbar')).toHaveCount(1);
+});
+
+test('uses system colors for default marks and translucent highlights', async ({
+	page,
+}) => {
+	await serve(page);
+	const component = page.locator('audio-progress');
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	for (const scheme of ['light', 'dark']) {
+		const colors = await component.evaluate((element, colorScheme) => {
+			element.style.colorScheme = colorScheme;
+			element.addMark({ time: 1 });
+			element.addHighlight({ start: 1.2, end: 1.5 });
+			element.refresh();
+
+			const probe = document.createElement('span');
+			element.append(probe);
+			const systemColor = (name) => {
+				probe.style.color = name;
+				return getComputedStyle(probe).color;
+			};
+			const expected = document.createElement('canvas').getContext('2d');
+			expected.fillStyle = systemColor('Canvas');
+			expected.fillRect(0, 0, 1, 1);
+			expected.globalAlpha = 0.33;
+			expected.fillStyle = systemColor('Mark');
+			expected.fillRect(0, 0, 1, 1);
+			const highlight = [...expected.getImageData(0, 0, 1, 1).data];
+			expected.globalAlpha = 1;
+			expected.fillStyle = systemColor('LinkText');
+			expected.fillRect(0, 0, 1, 1);
+			const mark = [...expected.getImageData(0, 0, 1, 1).data];
+			probe.remove();
+			const sample = (canvas, fraction) => [
+				...canvas
+					.getContext('2d')
+					.getImageData(Math.floor(canvas.width * fraction), 0, 1, 1)
+					.data,
+			];
+			return {
+				mark,
+				highlight,
+				actualMark: sample(
+					element.querySelector('[data-audio-progress-marks]'),
+					0.501,
+				),
+				actualHighlight: sample(element.querySelector('canvas'), 0.95),
+			};
+		}, scheme);
+		expect(colors.actualMark).toEqual(colors.mark);
+		for (let channel = 0; channel < 4; channel++)
+			expect(
+				Math.abs(
+					colors.actualHighlight[channel] - colors.highlight[channel],
+				),
+			).toBeLessThanOrEqual(1);
+		await component.evaluate((element) => {
+			element.removeAllMarks();
+			element.removeHighlight();
+		});
+	}
+});
+
+test('preserves a message repaired synchronously by an error listener', async ({
+	page,
+}) => {
+	await serve(page);
+	const component = page.locator('audio-progress');
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	const errors = await component.evaluate((element) => {
+		element.lang = 'es';
+		element.setAttribute('marks', '[{"time":1,"label":"Verso"}]');
+		let count = 0;
+		element.addEventListener('audio-progress:error', (event) => {
+			if (event.detail.phase !== 'configuration') return;
+			count++;
+			element.setAttribute(
+				'mark-description-message',
+				'Marca {label}: {time}',
+			);
+		});
+		element.setAttribute('mark-description-message', '{unknown}');
+		return count;
+	});
+	expect(errors).toBe(1);
+	await expect(page.getByRole('progressbar')).toHaveAccessibleDescription(
+		'Marks: Marca Verso: 1 segundo',
+	);
+});
+
+test('draws marks and a trimmed highlight, and describes them', async ({
+	page,
+}) => {
+	await serve(page);
+	const component = page.locator('audio-progress');
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	const pixels = () =>
+		component.evaluate((element) => {
+			const sample = (selector, fraction) => {
+				const canvas = element.querySelector(selector);
+				const x = Math.min(
+					canvas.width - 1,
+					Math.floor(canvas.width * fraction),
+				);
+				return [
+					...canvas.getContext('2d').getImageData(x, 0, 1, 1).data,
+				].join();
+			};
+			return {
+				before: sample('canvas', 0.1),
+				highlight: sample('canvas', 0.95),
+				mark: sample('[data-audio-progress-marks]', 0.501),
+				outside: sample('[data-audio-progress-marks]', 0),
+			};
+		});
+	await component.evaluate((element) => {
+		element.addMark({ time: 0.2, color: 'rgb(255, 0, 0)' });
+		element.addMark({
+			time: 1,
+			label: 'Verse',
+			color: 'rgb(255, 0, 0)',
+		});
+		element.addHighlight({ start: 1.2, end: 1.8, color: 'rgb(0, 255, 0)' });
+	});
+	expect(await pixels()).toEqual({
+		before: '255,255,255,255',
+		highlight: '0,255,0,255',
+		mark: '255,0,0,255',
+		outside: '0,0,0,0',
+	});
+	await expect(page.getByRole('progressbar')).toHaveAccessibleDescription(
+		'Marks: Untitled at 0.2 seconds; Verse at 1 second. Section highlighted from 1.2 seconds to 1.8 seconds',
+	);
+	await component.evaluate((element) => {
+		element.removeAllMarks();
+		element.removeHighlight();
+	});
+	expect(await pixels()).toMatchObject({
+		highlight: '255,255,255,255',
+		mark: '0,0,0,0',
+	});
+});
+
+test('keeps forced-color highlight edges above played waveform bars', async ({
+	page,
+}) => {
+	await page.emulateMedia({ forcedColors: 'active' });
+	await serve(page);
+	test.skip(
+		!(await page.evaluate(
+			() => matchMedia('(forced-colors: active)').matches,
+		)),
+		'The browser does not emulate forced colors.',
+	);
+	const component = page.locator('audio-progress');
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	const result = await component.evaluate((element) => {
+		element.style.width = '600px';
+		element.style.setProperty('--audio-progress-bar-width', '600px');
+		element.style.setProperty('--audio-progress-bar-gap', '0px');
+		element.addHighlight({ start: 0.75, end: 1.25 });
+		element.addMark({ time: 1 });
+		element.audio.currentTime = 1.5;
+		element.audio.dispatchEvent(new Event('timeupdate'));
+		element.refresh();
+		const base = element.querySelector('canvas');
+		const played = element.querySelector('[data-audio-progress-playhead]');
+		const annotations = element.querySelector(
+			'[data-audio-progress-marks]',
+		);
+		const pixels = (canvas, x, y) => [
+			...canvas.getContext('2d').getImageData(x, y, 1, 1).data,
+		];
+		const y = Math.floor(base.height / 2);
+		const left = Math.floor(base.width / 4);
+		const right = Math.floor((base.width * 3) / 4) - 1;
+		const probe = document.createElement('span');
+		probe.style.color = 'Highlight';
+		element.append(probe);
+		const expected = document.createElement('canvas').getContext('2d');
+		expected.fillStyle = getComputedStyle(probe).color;
+		expected.fillRect(0, 0, 1, 1);
+		const highlight = [...expected.getImageData(0, 0, 1, 1).data];
+		probe.remove();
+		return {
+			highlight,
+			left: pixels(annotations, left, y),
+			right: pixels(annotations, right, y),
+			mark: pixels(annotations, Math.floor(base.width / 2), y),
+			played: pixels(played, left, y),
+		};
+	});
+	expect(result.played[3]).toBe(255);
+	expect(result.left).toEqual(result.highlight);
+	expect(result.right).toEqual(result.highlight);
+	expect(result.mark).toEqual(result.highlight);
+
+	const screenshot = await component
+		.locator('.audio-progress-view')
+		.screenshot();
+	const rendered = await page.evaluate(async (data) => {
+		const image = new Image();
+		image.src = `data:image/png;base64,${data}`;
+		await image.decode();
+		const canvas = document.createElement('canvas');
+		canvas.width = image.width;
+		canvas.height = image.height;
+		const context = canvas.getContext('2d');
+		context.drawImage(image, 0, 0);
+		const pixel = (x) => [
+			...context.getImageData(x, Math.floor(canvas.height / 2), 1, 1)
+				.data,
+		];
+		const left = Math.floor(canvas.width / 4);
+		const right = Math.floor((canvas.width * 3) / 4) - 1;
+		return {
+			left: pixel(left),
+			beforeLeft: pixel(left - 4),
+			right: pixel(right),
+			afterRight: pixel(right + 4),
+		};
+	}, screenshot.toString('base64'));
+	expect(rendered.left).not.toEqual(rendered.beforeLeft);
+	expect(rendered.right).not.toEqual(rendered.afterRight);
+
+	await page.emulateMedia({ forcedColors: 'none' });
+	await expect
+		.poll(() =>
+			component.evaluate((element) => {
+				const canvas = element.querySelector(
+					'[data-audio-progress-marks]',
+				);
+				const context = canvas.getContext('2d');
+				return {
+					edge: context.getImageData(
+						Math.floor(canvas.width / 4),
+						0,
+						1,
+						1,
+					).data[3],
+					mark: context.getImageData(
+						Math.floor(canvas.width / 2),
+						0,
+						1,
+						1,
+					).data[3],
+				};
+			}),
+		)
+		.toEqual({ edge: 0, mark: 255 });
+});
+
+test('keeps the playhead above marks and outlines the highlight in forced colors', async ({
+	page,
+}) => {
+	await page.emulateMedia({ forcedColors: 'active' });
+	await serve(page);
+	const component = page.locator('audio-progress');
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	const result = await component.evaluate((element) => {
+		element.playhead = true;
+		element.refresh();
+		element.addHighlight({ start: 0.75, end: 1.25, color: 'red' });
+		const canvas = element.querySelector('canvas');
+		const sample = (fraction) =>
+			[
+				...canvas
+					.getContext('2d')
+					.getImageData(Math.floor(canvas.width * fraction), 0, 1, 1)
+					.data,
+			].join();
+		return {
+			forced: matchMedia('(forced-colors: active)').matches,
+			background: sample(0.1),
+			edge: [
+				...element
+					.querySelector('[data-audio-progress-marks]')
+					.getContext('2d')
+					.getImageData(Math.floor(canvas.width * 0.251), 0, 1, 1)
+					.data,
+			].join(),
+			inside: sample(0.5),
+			layer: getComputedStyle(
+				element.querySelector('[data-audio-progress-playhead]'),
+			).zIndex,
+		};
+	});
+	expect(result.layer).toBe('1');
+	if (result.forced) {
+		expect(result.inside).toBe(result.background);
+		expect(result.edge).not.toBe('0,0,0,0');
+	}
 });
 
 test('keeps the system playhead color distinct in forced colors', async ({

@@ -14,6 +14,20 @@ waveform.playhead = true;
 waveform.alignment = 'bottom';
 waveform.alignment = null;
 waveform.refresh();
+const mark = waveform.addMark({ time: 1.5, label: 'Verse', color: 'gold' });
+const removed: boolean = waveform.removeMark(mark);
+waveform.removeAllMarks();
+waveform.addHighlight({ start: 1, end: 2 }).end.toFixed(1);
+waveform.removeHighlight();
+waveform.marks.forEach(({ time }) => time.toFixed(1));
+waveform.highlight?.start.toFixed(1);
+waveform.markAddedMessage = '{label}: {time}';
+waveform.unlabeledHighlightLabel = null;
+// @ts-expect-error marks is read-only
+waveform.marks = [];
+// @ts-expect-error time is required
+waveform.addMark({ label: 'Missing' });
+void removed;
 waveform.audio?.pause();
 const listener = (event: CustomEvent<{ duration: number }>) => {
 	event.detail.duration.toFixed(2);
