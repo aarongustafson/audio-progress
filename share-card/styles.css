@@ -1,0 +1,11 @@
+audio-progress {
+	display: block;
+	width: 100%;
+	--audio-progress-height: 224px;
+	--audio-progress-background: #fff;
+	--audio-progress-color: #75909d;
+	--audio-progress-played-color: #194766;
+	--audio-progress-bar-width: 6px;
+	--audio-progress-bar-gap: 4px;
+	--audio-progress-bar-radius: 3px;
+}
