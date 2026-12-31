@@ -97,6 +97,11 @@ Static pages load each present example’s behavior independently, after finding
 its own Code/Live pair. A delayed or failed module does not prevent other
 examples from initializing. Failed imports or mounts report the example ID in
 the console; keep useful native markup while enhancement is unavailable.
+The generated behavior bootstrap waits for those independent mounts before
+its import finishes. If component registration requires a prepared transport
+or other behavior setup, import the behavior bootstrap first, then use a
+subsequent dynamic import for an auto-registering entry point. Two sibling
+static imports do not serialize async dependency evaluation.
 
 ## Declare public runtime files
 
