@@ -432,7 +432,8 @@ for (const [headStatus, cacheControl] of [
 		});
 		expect(methods).toEqual(['HEAD', 'GET']);
 		if (headStatus === 405) {
-			expect(result).toEqual({ duration: 2 });
+			// The 8 kHz fixture is resampled to 44.1 kHz during decoding.
+			expect(result).toEqual({ duration: expect.closeTo(2, 3) });
 			expect(await page.evaluate(() => window.decoded)).toBe(2);
 		} else {
 			expect(result).toEqual({ error: 'Audio fetch failed (403).' });
@@ -547,7 +548,7 @@ for (const status of [200, 403]) {
 		);
 		expect(methods).toEqual(['GET']);
 		if (status === 200) {
-			expect(result.duration).toBe(2);
+			expect(result.duration).toBeCloseTo(2, 3);
 			expect(result.peaks).not.toEqual([0.875]);
 			expect(await page.evaluate(() => window.decoded)).toBe(2);
 			expect(stored).toEqual({ version: 2, peaks: result.peaks });

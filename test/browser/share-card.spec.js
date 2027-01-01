@@ -57,23 +57,21 @@ test('share card renders real waveform progress without player chrome', async ({
 	await expect(progress).toHaveCSS('clip-path', 'inset(50%)');
 	await expect(page.locator('canvas').first()).toBeVisible();
 	await assertPlayedBoundary(waveform);
-	const playhead = waveform.locator('[data-audio-progress-playhead]');
-	const originalStyle = await playhead.getAttribute('style');
 	for (const brokenStyle of [
 		'clip-path:inset(0 100% 0 0)',
 		'clip-path:inset(0 0% 0 0)',
 		'display:none',
 	]) {
-		await playhead.evaluate(
-			(element, style) => element.setAttribute('style', style),
-			brokenStyle,
-		);
-		await expect(assertPlayedBoundary(waveform)).rejects.toThrow();
+		const override = await page.addStyleTag({
+			content: `audio-progress [data-audio-progress-playhead] { ${brokenStyle} !important; }`,
+		});
+		try {
+			await waveform.evaluate((element) => element.refresh());
+			await expect(assertPlayedBoundary(waveform)).rejects.toThrow();
+		} finally {
+			await override.evaluate((element) => element.remove());
+		}
 	}
-	await playhead.evaluate(
-		(element, style) => element.setAttribute('style', style),
-		originalStyle,
-	);
 	await assertPlayedBoundary(waveform);
 	const colors = await page.locator('canvas').evaluateAll((canvases) => {
 		let played = 0;
