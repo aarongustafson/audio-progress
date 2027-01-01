@@ -42,7 +42,10 @@ function waveBytes() {
 	return bytes;
 }
 
-async function serve(page, { offscreen = false, remote = false } = {}) {
+async function serve(
+	page,
+	{ offscreen = false, remote = false, cacheControl = '' } = {},
+) {
 	const bytes = waveBytes();
 	await page.addInitScript(() => {
 		window.decoded = 0;
@@ -67,7 +70,7 @@ async function serve(page, { offscreen = false, remote = false } = {}) {
 			return route.fulfill({
 				contentType: 'audio/wav',
 				body: bytes,
-				headers: { etag: '"track-v1"' },
+				headers: { etag: '"track-v1"', 'cache-control': cacheControl },
 			});
 		return route.fulfill({
 			contentType: 'text/html',
@@ -385,6 +388,217 @@ test('revalidates persisted remote data and expires inactive entries', async ({
 	await page.reload();
 	await expect(page.locator('[data-ready]')).toHaveCount(1);
 	expect(await page.evaluate(() => window.decoded)).toBe(1);
+});
+
+for (const [headStatus, cacheControl] of [
+	[401, 'no-cache'],
+	[403, 'must-revalidate'],
+	[405, 'no-cache'],
+	[null, 'must-revalidate'],
+]) {
+	test(`does not authorize persisted waveforms through failed HEAD (${headStatus ?? 'network'})`, async ({
+		page,
+	}) => {
+		await serve(page, { remote: true, cacheControl });
+		await expect(page.locator('[data-ready]')).toHaveCount(1);
+		const methods = [];
+		await page.route('http://audio.test/track.wav', (route) => {
+			methods.push(route.request().method());
+			if (route.request().method() === 'HEAD') {
+				if (headStatus === null) return route.abort('failed');
+				return route.fulfill({ status: headStatus, body: '' });
+			}
+			return route.fulfill({
+				status: headStatus === 405 ? 200 : 403,
+				contentType: 'audio/wav',
+				body: headStatus === 405 ? waveBytes() : '',
+				headers: { etag: '"account-b"' },
+			});
+		});
+		const result = await page.evaluate(async () => {
+			const moduleURL = new URL(
+				'/waveform-cache.js?new-session',
+				location.href,
+			).href;
+			const { loadWaveform } = await import(moduleURL);
+			try {
+				const { waveform } = await loadWaveform(
+					new URL('/track.wav', location.href).href,
+				);
+				return { duration: waveform.duration };
+			} catch (error) {
+				return { error: error.message };
+			}
+		});
+		expect(methods).toEqual(['HEAD', 'GET']);
+		if (headStatus === 405) {
+			// The 8 kHz fixture is resampled to 44.1 kHz during decoding.
+			expect(result).toEqual({ duration: expect.closeTo(2, 3) });
+			expect(await page.evaluate(() => window.decoded)).toBe(2);
+		} else {
+			expect(result).toEqual({ error: 'Audio fetch failed (403).' });
+		}
+	});
+}
+
+for (const status of [200, 403]) {
+	test(`discards legacy waveform records before a fresh GET (${status})`, async ({
+		page,
+	}) => {
+		await serve(page, { remote: true });
+		await expect(page.locator('[data-ready]')).toHaveCount(1);
+		await page.evaluate(async () => {
+			await new Promise((resolve, reject) => {
+				const request = indexedDB.open('audio-progress-waveforms', 1);
+				request.onerror = () => reject(request.error);
+				request.onsuccess = () => {
+					const db = request.result;
+					const tx = db.transaction('waveforms', 'readwrite');
+					const source = new URL('/track.wav', location.href).href;
+					tx.objectStore('waveforms').put({
+						id: `same-origin:url:${source}`,
+						identity: `url:${source}`,
+						version: 1,
+						duration: 2,
+						peaks: new Float32Array([0.875]),
+						used: Date.now(),
+						etag: '"track-v1"',
+						modified: null,
+					});
+					tx.oncomplete = () => {
+						db.close();
+						resolve();
+					};
+					tx.onerror = () => {
+						db.close();
+						reject(tx.error);
+					};
+					tx.onabort = () => {
+						db.close();
+						reject(tx.error);
+					};
+				};
+			});
+		});
+		const methods = [];
+		await page.route('http://audio.test/track.wav', (route) => {
+			methods.push(route.request().method());
+			return route.fulfill({
+				status: route.request().method() === 'HEAD' ? 200 : status,
+				contentType: 'audio/wav',
+				body: status === 200 ? waveBytes() : '',
+				headers: { etag: '"track-v1"' },
+			});
+		});
+		const result = await page.evaluate(async () => {
+			const moduleURL = new URL(
+				'/waveform-cache.js?legacy-session',
+				location.href,
+			).href;
+			const { loadWaveform } = await import(moduleURL);
+			try {
+				const { waveform } = await loadWaveform(
+					new URL('/track.wav', location.href).href,
+				);
+				return {
+					duration: waveform.duration,
+					peaks: [...waveform.peaks],
+				};
+			} catch (error) {
+				return { error: error.message };
+			}
+		});
+		const stored = await page.evaluate(
+			async () =>
+				new Promise((resolve, reject) => {
+					const request = indexedDB.open(
+						'audio-progress-waveforms',
+						1,
+					);
+					request.onerror = () => reject(request.error);
+					request.onsuccess = () => {
+						const db = request.result;
+						const tx = db.transaction('waveforms', 'readonly');
+						const source = new URL('/track.wav', location.href)
+							.href;
+						const record = tx
+							.objectStore('waveforms')
+							.get(`same-origin:url:${source}`);
+						tx.oncomplete = () => {
+							db.close();
+							resolve(
+								record.result
+									? {
+											version: record.result.version,
+											peaks: [...record.result.peaks],
+										}
+									: null,
+							);
+						};
+						tx.onerror = () => {
+							db.close();
+							reject(tx.error);
+						};
+						tx.onabort = () => {
+							db.close();
+							reject(tx.error);
+						};
+					};
+				}),
+		);
+		expect(methods).toEqual(['GET']);
+		if (status === 200) {
+			expect(result.duration).toBeCloseTo(2, 3);
+			expect(result.peaks).not.toEqual([0.875]);
+			expect(await page.evaluate(() => window.decoded)).toBe(2);
+			expect(stored).toEqual({ version: 2, peaks: result.peaks });
+		} else {
+			expect(result).toEqual({ error: 'Audio fetch failed (403).' });
+			expect(await page.evaluate(() => window.decoded)).toBe(1);
+			expect(stored).toBeNull();
+		}
+	});
+}
+
+test('denied cache reuse preserves native controls, authored data, and retry', async ({
+	page,
+}) => {
+	await serve(page, { remote: true });
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	const field = page.getByRole('textbox', { name: 'Name' });
+	await field.fill('Keep this');
+	await page.route('http://audio.test/track.wav', (route) =>
+		route.fulfill({ status: 403, body: '' }),
+	);
+	await page.evaluate(() => {
+		const clip = document.createElement('audio-progress');
+		clip.id = 'new-session';
+		clip.htmlFor = 'track';
+		clip.start = 0.5;
+		clip.end = 1.5;
+		document.body.append(clip);
+	});
+	const clip = page.locator('#new-session');
+	await expect
+		.poll(() => page.evaluate(() => window.failures))
+		.toContain('waveform');
+	await expect(clip.locator('canvas').first()).toBeHidden();
+	await expect(
+		clip.getByRole('progressbar', { name: 'Playback position' }),
+	).toBeVisible();
+	expect(
+		await page.locator('audio').evaluate((audio) => audio.controls),
+	).toBe(true);
+	await expect(field).toHaveValue('Keep this');
+	await expect(field).toBeFocused();
+	await page.unroute('http://audio.test/track.wav');
+	await clip.evaluate((element) => element.refresh());
+	await expect(clip.locator('.audio-progress-view')).toHaveAttribute(
+		'data-ready',
+		'',
+	);
+	await expect(field).toHaveValue('Keep this');
+	await expect(field).toBeFocused();
 });
 
 test('bounds reduced data for a ten-minute track and yields during analysis', async ({

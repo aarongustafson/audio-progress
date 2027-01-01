@@ -235,7 +235,7 @@ instructions.
 
 Drawing a waveform means downloading and decoding the whole recording, which
 can take considerable memory for a long track. The component analyzes one
-recording at a time and shares work between instances. It stores a much smaller
+recording at a time and reuses validated waveform data between instances. It stores a much smaller
 set of peaks for drawing, but decoding itself still needs the full recording
 in memory. Very short clips have limited detail: the reduced waveform contains
 200 peaks per second.
@@ -247,11 +247,19 @@ blob URL alone is only cached in memory. An explicit key overrides the URL, so
 change it when the recording changes. Entries using different credential modes
 aren’t shared.
 
-Persistent entries expire after 30 days without use. For remote audio, the
-component checks server validators when available and refreshes changed
-recordings. If validation fails or validators aren’t available, it can use an
-unexpired entry. Responses marked `no-store` aren’t saved. Storage and
-revalidation failures report errors; in-memory operation continues.
+Persistent entries expire after 30 days without use. Before reusing remote
+data from memory or IndexedDB, each request makes an authorized HEAD request
+and requires a matching ETag or Last-Modified validator. Failed validation,
+including authorization denials, unsupported HEAD requests, missing validators,
+and network errors, requires a fresh successful GET and analysis. If that GET
+fails, enhancement reports a waveform error instead of displaying cached data;
+the native audio player remains available. Successful fallback after a failed
+HEAD reports the revalidation warning through the existing storage error event.
+
+Responses marked `no-store` aren’t retained in memory or IndexedDB. Remote
+requests don’t share pending work, so each caller gets its own authorization
+check. Local blob URLs still share decoding and cached results unless marked
+`no-store`. Older persistent records are discarded when encountered.
 
 The cache stores peaks and metadata, not audio files. URLs and keys are stored
 as metadata, so don’t put secrets in them. The browser may evict the cache; it
@@ -269,6 +277,12 @@ await clearWaveformCache(); // All audio-progress entries
 Clearing affects future requests and prevents pending writes from restoring
 cleared entries. It doesn’t remove waveforms already on screen. The promise
 rejects if persistent entries can’t be cleared.
+
+When an application changes accounts, clear its waveform cache and remove or
+replace existing waveform instances so previously rendered content isn’t left
+on screen. Scope local-file keys to the account and recording without putting
+credentials or other secrets in the key. The component can check remote
+authorization on new loads, but it doesn’t observe application login state.
 
 ## Development
 
