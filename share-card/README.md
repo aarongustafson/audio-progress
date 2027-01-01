@@ -60,6 +60,10 @@ separate blank page, preserving the composition's Content Security Policy.
 Once exports are installed, staging-cleanup failures produce a warning with
 the staging path; they don't turn the completed export into a failed capture.
 
+Dedicated and shared workers aren't supported during capture. An additional
+`worker-src 'none'` policy blocks their creation without replacing authored CSP.
+Service workers are also disabled. Production component behavior isn't changed.
+
 The fixture comes from the repository's synthetic melody,
 `examples/media/sample.wav`. The capture normalizes its PCM16 samples to a peak
 of 30,000, preserving timing and shape while making better use of the waveform's
