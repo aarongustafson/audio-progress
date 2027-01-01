@@ -59,7 +59,7 @@ async function transaction(mode, action) {
 function validRecord(record) {
 	return (
 		record &&
-		record.version === 1 &&
+		record.version === 2 &&
 		Number.isFinite(record.duration) &&
 		record.duration > 0 &&
 		record.peaks instanceof Float32Array &&
@@ -87,17 +87,17 @@ async function prune() {
 	});
 }
 
-function remember(id, waveform) {
+function remember(id, result) {
 	memory.delete(id);
-	memory.set(id, waveform);
+	memory.set(id, result);
 	let bytes = [...memory.values()].reduce(
-		(sum, item) => sum + item.peaks.byteLength,
+		(sum, item) => sum + item.waveform.peaks.byteLength,
 		0,
 	);
 	for (const [key, value] of memory) {
 		if (bytes <= memoryLimit) break;
 		memory.delete(key);
-		bytes -= value.peaks.byteLength;
+		bytes -= value.waveform.peaks.byteLength;
 	}
 }
 
@@ -117,14 +117,14 @@ async function revalidate(source, credentials, cached, warnings) {
 		const modified = response.headers.get('last-modified');
 		if (/no-store/i.test(response.headers.get('cache-control') || ''))
 			return false;
-		if (!etag && !modified) return true;
+		if (!etag && !modified) return false;
 		const unchanged = cached.etag
 			? etag && etag === cached.etag
 			: cached.modified && modified === cached.modified;
 		return Boolean(unchanged);
 	} catch (error) {
 		warnings.push(error);
-		return true;
+		return false;
 	}
 }
 
@@ -146,24 +146,33 @@ export function loadWaveform(
 ) {
 	const identity = cacheKey ? `key:${cacheKey}` : `url:${source}`;
 	const id = `${credentials}:${identity}`;
-	const persistent = Boolean(cacheKey) || /^https?:/.test(source);
+	const remote = /^https?:/.test(source);
+	const persistent = Boolean(cacheKey) || remote;
 	const shared = memory.get(id);
-	if (shared) {
+	if (shared && !remote) {
 		remember(id, shared);
-		return Promise.resolve({ waveform: shared, warnings: [] });
+		return Promise.resolve({ waveform: shared.waveform, warnings: [] });
 	}
-	if (pending.has(id)) return pending.get(id);
+	if (!remote && pending.has(id)) return pending.get(id);
 	const version = generation;
 	const operation = queue.then(async () => {
 		const warnings = [];
-		let cached;
-		if (persistent) {
+		let cached = memory.get(id);
+		if (persistent && !cached) {
 			try {
 				await prune();
 				const record = await transaction('readonly', (store) =>
 					store.get(id),
 				);
-				if (validRecord(record)) cached = record;
+				if (validRecord(record))
+					cached = {
+						waveform: record,
+						etag: record.etag,
+						modified: record.modified,
+						persist: true,
+					};
+				else if (record)
+					await transaction('readwrite', (store) => store.delete(id));
 			} catch (error) {
 				warnings.push(error);
 			}
@@ -171,16 +180,27 @@ export function loadWaveform(
 		let result;
 		if (
 			cached &&
-			(!/^https?:/.test(source) ||
+			(!remote ||
 				(await revalidate(source, credentials, cached, warnings)))
 		) {
-			result = { waveform: cached, persist: true };
+			result = cached;
 		} else {
+			if (cached && version === generation) {
+				memory.delete(id);
+				if (persistent)
+					try {
+						await transaction('readwrite', (store) =>
+							store.delete(id),
+						);
+					} catch (error) {
+						warnings.push(error);
+					}
+			}
 			result = await analyze(source, credentials);
 		}
 		const { waveform } = result;
 		if (version === generation) {
-			remember(id, waveform);
+			if (result.persist) remember(id, result);
 			if (persistent && result.persist) {
 				try {
 					await transaction('readwrite', (store) =>
@@ -189,13 +209,10 @@ export function loadWaveform(
 									...waveform,
 									id,
 									identity,
-									version: 1,
+									version: 2,
 									used: Date.now(),
-									etag: result.etag ?? cached?.etag ?? null,
-									modified:
-										result.modified ??
-										cached?.modified ??
-										null,
+									etag: result.etag ?? null,
+									modified: result.modified ?? null,
 								})
 							: undefined,
 					);
@@ -212,7 +229,7 @@ export function loadWaveform(
 		}
 		return { waveform, warnings };
 	});
-	pending.set(id, operation);
+	if (!remote) pending.set(id, operation);
 	queue = operation.then(
 		() => undefined,
 		() => undefined,

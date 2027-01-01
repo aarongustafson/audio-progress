@@ -1,8 +1,112 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { summarizeAudio } from '../waveform.js';
 import { loadWaveform, clearWaveformCache } from '../waveform-cache.js';
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe('cache privacy', () => {
+	let decode;
+	let fetch;
+	beforeEach(async () => {
+		vi.stubGlobal('indexedDB', undefined);
+		await clearWaveformCache();
+		decode = vi.fn().mockResolvedValue({
+			duration: 1,
+			sampleRate: 2,
+			length: 2,
+			numberOfChannels: 1,
+			getChannelData: () => new Float32Array([0.25, -0.5]),
+		});
+		vi.stubGlobal(
+			'OfflineAudioContext',
+			class {
+				decodeAudioData = decode;
+			},
+		);
+		fetch = vi.fn();
+		vi.stubGlobal('fetch', fetch);
+	});
+
+	it.each(['blob:private', 'https://audio.test/private.wav'])(
+		'does not retain no-store waveforms in memory for %s',
+		async (source) => {
+			fetch.mockImplementation(
+				async () =>
+					new Response(new Uint8Array([1]), {
+						headers: { 'cache-control': 'no-store' },
+					}),
+			);
+			await loadWaveform(source);
+			await loadWaveform(source);
+			expect(fetch).toHaveBeenCalledTimes(2);
+			expect(decode).toHaveBeenCalledTimes(2);
+		},
+	);
+
+	it.each([401, 403])(
+		'does not reuse memory after an authorization denial (%s)',
+		async (status) => {
+			fetch
+				.mockResolvedValueOnce(
+					new Response(new Uint8Array([1]), {
+						headers: { etag: '"account-a"' },
+					}),
+				)
+				.mockImplementation(async () => new Response(null, { status }));
+			await loadWaveform('https://audio.test/private.wav');
+			await expect(
+				loadWaveform('https://audio.test/private.wav'),
+			).rejects.toThrow(`Audio fetch failed (${status})`);
+			expect(
+				fetch.mock.calls.map(([, options]) => options.method || 'GET'),
+			).toEqual(['GET', 'HEAD', 'GET']);
+		},
+	);
+
+	it('does not share pending remote work across callers without authorization', async () => {
+		fetch
+			.mockResolvedValueOnce(
+				new Response(new Uint8Array([1]), {
+					headers: { 'cache-control': 'no-store' },
+				}),
+			)
+			.mockResolvedValueOnce(new Response(null, { status: 403 }));
+		const results = await Promise.allSettled([
+			loadWaveform('https://audio.test/private.wav'),
+			loadWaveform('https://audio.test/private.wav'),
+		]);
+		expect(results.map((result) => result.status)).toEqual([
+			'fulfilled',
+			'rejected',
+		]);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+
+	it('reuses remote decoding only after matching authorized validators', async () => {
+		fetch.mockImplementation(
+			async () =>
+				new Response(new Uint8Array([1]), {
+					headers: { etag: '"public-v1"' },
+				}),
+		);
+		await loadWaveform('https://audio.test/public.wav');
+		await loadWaveform('https://audio.test/public.wav');
+		expect(
+			fetch.mock.calls.map(([, options]) => options.method || 'GET'),
+		).toEqual(['GET', 'HEAD']);
+		expect(decode).toHaveBeenCalledOnce();
+	});
+
+	it('downloads again when a successful HEAD provides no validators', async () => {
+		fetch.mockImplementation(async () => new Response(new Uint8Array([1])));
+		await loadWaveform('https://audio.test/unversioned.wav');
+		await loadWaveform('https://audio.test/unversioned.wav');
+		expect(
+			fetch.mock.calls.map(([, options]) => options.method || 'GET'),
+		).toEqual(['GET', 'HEAD', 'GET']);
+		expect(decode).toHaveBeenCalledTimes(2);
+	});
+});
 
 describe('waveform analysis', () => {
 	it('clears only the requested identity, even when another key has the same suffix', async () => {

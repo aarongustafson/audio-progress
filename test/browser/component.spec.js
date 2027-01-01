@@ -42,7 +42,10 @@ function waveBytes() {
 	return bytes;
 }
 
-async function serve(page, { offscreen = false, remote = false } = {}) {
+async function serve(
+	page,
+	{ offscreen = false, remote = false, cacheControl = '' } = {},
+) {
 	const bytes = waveBytes();
 	await page.addInitScript(() => {
 		window.decoded = 0;
@@ -67,7 +70,7 @@ async function serve(page, { offscreen = false, remote = false } = {}) {
 			return route.fulfill({
 				contentType: 'audio/wav',
 				body: bytes,
-				headers: { etag: '"track-v1"' },
+				headers: { etag: '"track-v1"', 'cache-control': cacheControl },
 			});
 		return route.fulfill({
 			contentType: 'text/html',
@@ -385,6 +388,97 @@ test('revalidates persisted remote data and expires inactive entries', async ({
 	await page.reload();
 	await expect(page.locator('[data-ready]')).toHaveCount(1);
 	expect(await page.evaluate(() => window.decoded)).toBe(1);
+});
+
+for (const [headStatus, cacheControl] of [
+	[401, 'no-cache'],
+	[403, 'must-revalidate'],
+	[405, 'no-cache'],
+	[null, 'must-revalidate'],
+]) {
+	test(`does not authorize persisted waveforms through failed HEAD (${headStatus ?? 'network'})`, async ({
+		page,
+	}) => {
+		await serve(page, { remote: true, cacheControl });
+		await expect(page.locator('[data-ready]')).toHaveCount(1);
+		const methods = [];
+		await page.route('http://audio.test/track.wav', (route) => {
+			methods.push(route.request().method());
+			if (route.request().method() === 'HEAD') {
+				if (headStatus === null) return route.abort('failed');
+				return route.fulfill({ status: headStatus, body: '' });
+			}
+			return route.fulfill({
+				status: headStatus === 405 ? 200 : 403,
+				contentType: 'audio/wav',
+				body: headStatus === 405 ? waveBytes() : '',
+				headers: { etag: '"account-b"' },
+			});
+		});
+		const result = await page.evaluate(async () => {
+			const moduleURL = new URL(
+				'/waveform-cache.js?new-session',
+				location.href,
+			).href;
+			const { loadWaveform } = await import(moduleURL);
+			try {
+				const { waveform } = await loadWaveform(
+					new URL('/track.wav', location.href).href,
+				);
+				return { duration: waveform.duration };
+			} catch (error) {
+				return { error: error.message };
+			}
+		});
+		expect(methods).toEqual(['HEAD', 'GET']);
+		if (headStatus === 405) {
+			expect(result).toEqual({ duration: 2 });
+			expect(await page.evaluate(() => window.decoded)).toBe(2);
+		} else {
+			expect(result).toEqual({ error: 'Audio fetch failed (403).' });
+		}
+	});
+}
+
+test('denied cache reuse preserves native controls, authored data, and retry', async ({
+	page,
+}) => {
+	await serve(page, { remote: true });
+	await expect(page.locator('[data-ready]')).toHaveCount(1);
+	const field = page.getByRole('textbox', { name: 'Name' });
+	await field.fill('Keep this');
+	await page.route('http://audio.test/track.wav', (route) =>
+		route.fulfill({ status: 403, body: '' }),
+	);
+	await page.evaluate(() => {
+		const clip = document.createElement('audio-progress');
+		clip.id = 'new-session';
+		clip.htmlFor = 'track';
+		clip.start = 0.5;
+		clip.end = 1.5;
+		document.body.append(clip);
+	});
+	const clip = page.locator('#new-session');
+	await expect
+		.poll(() => page.evaluate(() => window.failures))
+		.toContain('waveform');
+	await expect(clip.locator('canvas').first()).toBeHidden();
+	await expect(
+		clip.getByRole('progressbar', { name: 'Playback position' }),
+	).toBeVisible();
+	expect(
+		await page.locator('audio').evaluate((audio) => audio.controls),
+	).toBe(true);
+	await expect(field).toHaveValue('Keep this');
+	await expect(field).toBeFocused();
+	await page.unroute('http://audio.test/track.wav');
+	await clip.evaluate((element) => element.refresh());
+	await expect(clip.locator('.audio-progress-view')).toHaveAttribute(
+		'data-ready',
+		'',
+	);
+	await expect(field).toHaveValue('Keep this');
+	await expect(field).toBeFocused();
 });
 
 test('bounds reduced data for a ten-minute track and yields during analysis', async ({
