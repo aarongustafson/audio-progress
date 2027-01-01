@@ -49,6 +49,12 @@ external requests, failed requests, HTTP errors, page exceptions, console
 errors, incomplete waveform rendering, and an incorrect playback position.
 It prints the Chromium version and output sizes.
 
+Use direct local URLs: the runner refuses all HTTP redirects and external
+HTTP or WebSocket connections. Navigation, font readiness, and visible-image
+decoding each have a 10-second deadline. Hidden and off-canvas images aren't
+decoded. The pointer starts in a margin before `setup`, which may move it to
+preserve an intentional hover state through capture.
+
 The fixture comes from the repository's synthetic melody,
 `examples/media/sample.wav`. The capture normalizes its PCM16 samples to a peak
 of 30,000, preserving timing and shape while making better use of the waveform's
