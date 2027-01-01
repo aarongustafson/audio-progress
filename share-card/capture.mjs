@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { expect } from '@playwright/test';
 import { captureCard } from './capture-core.mjs';
+import { assertPlayedBoundary } from './assert-playback.mjs';
 
 if (!process.argv[2])
 	throw new Error('Usage: node share-card/capture.mjs http://127.0.0.1:PORT');
@@ -65,6 +66,7 @@ console.log(
 			await expect(audio).toBeHidden();
 			await expect(progress).toHaveCSS('clip-path', 'inset(50%)');
 			await expect(waveform.locator('canvas').first()).toBeVisible();
+			await assertPlayedBoundary(waveform);
 			const colors = await waveform
 				.locator('canvas')
 				.evaluateAll((canvases) => {

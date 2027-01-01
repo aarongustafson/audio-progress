@@ -59,6 +59,9 @@ The current capture uses Playwright **1.66.1**, Chromium **161.0.8219.4**, a fre
 1280 × 640 viewport, 2× device scale, `en-US`, UTC, a light color scheme, and
 reduced motion. It waits for real audio readiness, waveform rendering, and seek
 completion, then checks the native progress value and both waveform layers.
+It also checks that the played layer is visible and clipped with a right inset
+within one percentage point of 60%, allowing for whole-bar snapping at 40%
+playback. Pixel counts alone don’t verify that displayed boundary.
 Animations and transitions are disabled only in this composition. The pointer
 rests in the outer margin, and the audio remains paused.
 

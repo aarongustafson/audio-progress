@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { serveDemo } from './demo-fixture.js';
+import { assertPlayedBoundary } from '../../share-card/assert-playback.mjs';
 
 test('share card renders real waveform progress without player chrome', async ({
 	page,
@@ -55,6 +56,25 @@ test('share card renders real waveform progress without player chrome', async ({
 	await expect(page.locator('audio')).toBeHidden();
 	await expect(progress).toHaveCSS('clip-path', 'inset(50%)');
 	await expect(page.locator('canvas').first()).toBeVisible();
+	await assertPlayedBoundary(waveform);
+	const playhead = waveform.locator('[data-audio-progress-playhead]');
+	const originalStyle = await playhead.getAttribute('style');
+	for (const brokenStyle of [
+		'clip-path:inset(0 100% 0 0)',
+		'clip-path:inset(0 0% 0 0)',
+		'display:none',
+	]) {
+		await playhead.evaluate(
+			(element, style) => element.setAttribute('style', style),
+			brokenStyle,
+		);
+		await expect(assertPlayedBoundary(waveform)).rejects.toThrow();
+	}
+	await playhead.evaluate(
+		(element, style) => element.setAttribute('style', style),
+		originalStyle,
+	);
+	await assertPlayedBoundary(waveform);
 	const colors = await page.locator('canvas').evaluateAll((canvases) => {
 		let played = 0;
 		let unplayed = 0;
