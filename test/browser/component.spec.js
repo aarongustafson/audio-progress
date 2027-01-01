@@ -440,6 +440,125 @@ for (const [headStatus, cacheControl] of [
 	});
 }
 
+for (const status of [200, 403]) {
+	test(`discards legacy waveform records before a fresh GET (${status})`, async ({
+		page,
+	}) => {
+		await serve(page, { remote: true });
+		await expect(page.locator('[data-ready]')).toHaveCount(1);
+		await page.evaluate(async () => {
+			await new Promise((resolve, reject) => {
+				const request = indexedDB.open('audio-progress-waveforms', 1);
+				request.onerror = () => reject(request.error);
+				request.onsuccess = () => {
+					const db = request.result;
+					const tx = db.transaction('waveforms', 'readwrite');
+					const source = new URL('/track.wav', location.href).href;
+					tx.objectStore('waveforms').put({
+						id: `same-origin:url:${source}`,
+						identity: `url:${source}`,
+						version: 1,
+						duration: 2,
+						peaks: new Float32Array([0.875]),
+						used: Date.now(),
+						etag: '"track-v1"',
+						modified: null,
+					});
+					tx.oncomplete = () => {
+						db.close();
+						resolve();
+					};
+					tx.onerror = () => {
+						db.close();
+						reject(tx.error);
+					};
+					tx.onabort = () => {
+						db.close();
+						reject(tx.error);
+					};
+				};
+			});
+		});
+		const methods = [];
+		await page.route('http://audio.test/track.wav', (route) => {
+			methods.push(route.request().method());
+			return route.fulfill({
+				status: route.request().method() === 'HEAD' ? 200 : status,
+				contentType: 'audio/wav',
+				body: status === 200 ? waveBytes() : '',
+				headers: { etag: '"track-v1"' },
+			});
+		});
+		const result = await page.evaluate(async () => {
+			const moduleURL = new URL(
+				'/waveform-cache.js?legacy-session',
+				location.href,
+			).href;
+			const { loadWaveform } = await import(moduleURL);
+			try {
+				const { waveform } = await loadWaveform(
+					new URL('/track.wav', location.href).href,
+				);
+				return {
+					duration: waveform.duration,
+					peaks: [...waveform.peaks],
+				};
+			} catch (error) {
+				return { error: error.message };
+			}
+		});
+		const stored = await page.evaluate(
+			async () =>
+				new Promise((resolve, reject) => {
+					const request = indexedDB.open(
+						'audio-progress-waveforms',
+						1,
+					);
+					request.onerror = () => reject(request.error);
+					request.onsuccess = () => {
+						const db = request.result;
+						const tx = db.transaction('waveforms', 'readonly');
+						const source = new URL('/track.wav', location.href)
+							.href;
+						const record = tx
+							.objectStore('waveforms')
+							.get(`same-origin:url:${source}`);
+						tx.oncomplete = () => {
+							db.close();
+							resolve(
+								record.result
+									? {
+											version: record.result.version,
+											peaks: [...record.result.peaks],
+										}
+									: null,
+							);
+						};
+						tx.onerror = () => {
+							db.close();
+							reject(tx.error);
+						};
+						tx.onabort = () => {
+							db.close();
+							reject(tx.error);
+						};
+					};
+				}),
+		);
+		expect(methods).toEqual(['GET']);
+		if (status === 200) {
+			expect(result.duration).toBe(2);
+			expect(result.peaks).not.toEqual([0.875]);
+			expect(await page.evaluate(() => window.decoded)).toBe(2);
+			expect(stored).toEqual({ version: 2, peaks: result.peaks });
+		} else {
+			expect(result).toEqual({ error: 'Audio fetch failed (403).' });
+			expect(await page.evaluate(() => window.decoded)).toBe(1);
+			expect(stored).toBeNull();
+		}
+	});
+}
+
 test('denied cache reuse preserves native controls, authored data, and retry', async ({
 	page,
 }) => {
