@@ -142,7 +142,7 @@ describe('waveform analysis', () => {
 		expect(decode).toHaveBeenCalledTimes(3);
 	});
 
-	it('combines absolute channel peaks without phase cancellation and yields in batches', async () => {
+	it('summarizes RMS levels across channels without phase cancellation and yields in batches', async () => {
 		const yieldTask = vi.fn().mockResolvedValue();
 		const waveform = await summarizeAudio(
 			{
@@ -159,9 +159,20 @@ describe('waveform analysis', () => {
 			},
 			{ binsPerSecond: 1, batchSize: 1, yieldTask },
 		);
-		expect([...waveform.peaks]).toEqual([1, 0.5]);
+		expect(waveform.levels[0]).toBeCloseTo(0.5);
+		expect(waveform.levels[1]).toBeCloseTo(Math.sqrt(0.25 / 8));
 		expect(waveform.duration).toBe(2);
 		expect(yieldTask).toHaveBeenCalled();
+	});
+
+	it('preserves silence and short buffers without introducing empty bins', async () => {
+		const waveform = await summarizeAudio({
+			duration: 1,
+			length: 2,
+			numberOfChannels: 1,
+			getChannelData: () => new Float32Array([0, -0.5]),
+		});
+		expect([...waveform.levels]).toEqual([0, 0.5]);
 	});
 
 	it('shares in-flight decoding and retries failed analyses', async () => {

@@ -179,9 +179,11 @@ the default middle alignment, the radius value rounds both ends. With top or
 bottom alignment, it rounds the free end and leaves the anchored edge flat.
 The radius is limited to half the bar’s width and height.
 
-Each bar represents the peak across its width and the following gap, so
-wider spacing shows less detail. Played bars change color as playback
-passes their midpoint; the native progress value remains precise.
+Each bar approximates the root mean square (RMS) audio level across its width
+and the following gap, combining all channels. Brief peaks have less influence
+than they would in a peak waveform, and wider spacing shows less detail.
+Played bars change color as playback passes their midpoint; the native
+progress value remains precise.
 
 The waveform follows the component’s computed text direction. In RTL, the
 track starts on the right. Changes to `dir`, `class`, or inline `style` on the
@@ -236,11 +238,11 @@ instructions.
 Drawing a waveform means downloading and decoding the whole recording, which
 can take considerable memory for a long track. The component analyzes one
 recording at a time and reuses validated waveform data between instances. It stores a much smaller
-set of peaks for drawing, but decoding itself still needs the full recording
+set of levels for drawing, but decoding itself still needs the full recording
 in memory. Very short clips have limited detail: the reduced waveform contains
-200 peaks per second.
+up to 200 levels per second.
 
-The component keeps a bounded cache of peaks in memory and will try to save
+The component keeps a bounded cache of levels in memory and will try to save
 them in IndexedDB (if available) for later visits. Remote audio uses its absolute URL
 as the cache identity. For a local file, provide a stable `cache-key`; a temporary
 blob URL alone is only cached in memory. An explicit key overrides the URL, so
@@ -261,7 +263,7 @@ requests don’t share pending work, so each caller gets its own authorization
 check. Local blob URLs still share decoding and cached results unless marked
 `no-store`. Older persistent records are discarded when encountered.
 
-The cache stores peaks and metadata, not audio files. URLs and keys are stored
+The cache stores levels and metadata, not audio files. URLs and keys are stored
 as metadata, so don’t put secrets in them. The browser may evict the cache; it
 isn’t a backup.
 

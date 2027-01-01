@@ -782,32 +782,34 @@ export class AudioProgressElement extends HTMLElement {
 		}
 		this._matchingColorsWarning = matchingColors;
 		const { start, end } = this._rangeValue;
-		const { peaks, duration } = this._waveform;
+		const { levels, duration } = this._waveform;
 		const alignment = this.alignment;
 		for (let x = 0; x < this._canvas.width; x += barWidth + barGap) {
-			const first = Math.floor(
+			const first =
 				((start + ((end - start) * x) / this._canvas.width) /
 					duration) *
-					peaks.length,
-			);
+				levels.length;
 			const last = Math.min(
-				peaks.length,
-				Math.ceil(
-					((start +
-						((end - start) *
-							Math.min(
-								x + barWidth + barGap,
-								this._canvas.width,
-							)) /
-							this._canvas.width) /
-						duration) *
-						peaks.length,
-				),
+				levels.length,
+				((start +
+					((end - start) *
+						Math.min(x + barWidth + barGap, this._canvas.width)) /
+						this._canvas.width) /
+					duration) *
+					levels.length,
 			);
-			let peak = 0;
-			for (let index = first; index < last; index++)
-				peak = Math.max(peak, peaks[index]);
-			const bar = Math.max(ratio, peak * this._canvas.height);
+			let sumSquares = 0;
+			for (
+				let index = Math.floor(first);
+				index < Math.ceil(last);
+				index++
+			) {
+				const weight =
+					Math.min(last, index + 1) - Math.max(first, index);
+				sumSquares += levels[index] ** 2 * weight;
+			}
+			const level = Math.sqrt(sumSquares / (last - first));
+			const bar = Math.max(ratio, level * this._canvas.height);
 			const y =
 				alignment === 'top'
 					? 0

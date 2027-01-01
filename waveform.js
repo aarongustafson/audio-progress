@@ -11,8 +11,11 @@ export async function summarizeAudio(
 	) {
 		throw new Error('Audio has no finite, nonempty waveform.');
 	}
-	const count = Math.ceil(buffer.duration * binsPerSecond);
-	const peaks = new Float32Array(count);
+	const count = Math.min(
+		buffer.length,
+		Math.ceil(buffer.duration * binsPerSecond),
+	);
+	const levels = new Float32Array(count);
 	const channels = Array.from(
 		{ length: buffer.numberOfChannels },
 		(_, index) => buffer.getChannelData(index),
@@ -20,16 +23,19 @@ export async function summarizeAudio(
 	for (let bin = 0; bin < count; bin++) {
 		const start = Math.floor((bin * buffer.length) / count);
 		const end = Math.floor(((bin + 1) * buffer.length) / count);
-		let peak = 0;
+		let sumSquares = 0;
 		for (const channel of channels) {
 			for (let index = start; index < end; index++) {
-				peak = Math.max(peak, Math.abs(channel[index]));
+				sumSquares += channel[index] ** 2;
 			}
 		}
-		peaks[bin] = Math.min(1, peak);
+		levels[bin] = Math.min(
+			1,
+			Math.sqrt(sumSquares / ((end - start) * channels.length)),
+		);
 		if ((bin + 1) % batchSize === 0) await yieldTask();
 	}
-	return { duration: buffer.duration, peaks };
+	return { duration: buffer.duration, levels };
 }
 
 export async function decodeWaveform(bytes) {

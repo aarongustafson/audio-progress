@@ -458,7 +458,7 @@ for (const status of [200, 403]) {
 					tx.objectStore('waveforms').put({
 						id: `same-origin:url:${source}`,
 						identity: `url:${source}`,
-						version: 1,
+						version: 2,
 						duration: 2,
 						peaks: new Float32Array([0.875]),
 						used: Date.now(),
@@ -502,7 +502,7 @@ for (const status of [200, 403]) {
 				);
 				return {
 					duration: waveform.duration,
-					peaks: [...waveform.peaks],
+					levels: [...waveform.levels],
 				};
 			} catch (error) {
 				return { error: error.message };
@@ -530,7 +530,7 @@ for (const status of [200, 403]) {
 								record.result
 									? {
 											version: record.result.version,
-											peaks: [...record.result.peaks],
+											levels: [...record.result.levels],
 										}
 									: null,
 							);
@@ -549,9 +549,9 @@ for (const status of [200, 403]) {
 		expect(methods).toEqual(['GET']);
 		if (status === 200) {
 			expect(result.duration).toBeCloseTo(2, 3);
-			expect(result.peaks).not.toEqual([0.875]);
+			expect(result.levels).not.toEqual([0.875]);
 			expect(await page.evaluate(() => window.decoded)).toBe(2);
-			expect(stored).toEqual({ version: 2, peaks: result.peaks });
+			expect(stored).toEqual({ version: 3, levels: result.levels });
 		} else {
 			expect(result).toEqual({ error: 'Audio fetch failed (403).' });
 			expect(await page.evaluate(() => window.decoded)).toBe(1);
@@ -620,18 +620,58 @@ test('bounds reduced data for a ten-minute track and yields during analysis', as
 		return {
 			yielded,
 			duration: result.duration,
-			bytes: result.peaks.byteLength,
-			first: result.peaks[0],
-			last: result.peaks.at(-1),
+			bytes: result.levels.byteLength,
+			first: result.levels[0],
+			last: result.levels.at(-1),
 		};
 	});
-	expect(result).toEqual({
-		yielded: true,
-		duration: 600,
-		bytes: 480000,
-		first: 0.75,
-		last: 0.75,
+	expect(result.yielded).toBe(true);
+	expect(result.duration).toBe(600);
+	expect(result.bytes).toBe(480000);
+	expect(result.first).toBeCloseTo(Math.sqrt((0.5 ** 2 + 0.75 ** 2) / 2));
+	expect(result.last).toBeCloseTo(result.first);
+});
+
+test('draws distinct RMS levels despite frequent full-scale peaks', async ({
+	page,
+}) => {
+	await serve(page);
+	const waveform = page.locator('audio-progress');
+	await expect(waveform.locator('[data-ready]')).toHaveCount(1);
+	const heights = await waveform.evaluate(async (element) => {
+		const moduleURL = new URL('/waveform.js', location.href).href;
+		const { summarizeAudio } = await import(moduleURL);
+		const audio = new OfflineAudioContext(1, 16000, 8000);
+		const buffer = audio.createBuffer(1, 16000, 8000);
+		const samples = buffer.getChannelData(0);
+		for (let i = 0; i < samples.length; i++) {
+			samples[i] =
+				i % 400 < 40 || i % 40 === 0 ? 1 : i < 8000 ? 0.2 : 0.6;
+		}
+		element.style.width = '60px';
+		element.style.setProperty('--audio-progress-color', '#000');
+		element.style.setProperty('--audio-progress-background', '#fff');
+		element._waveform = await summarizeAudio(buffer);
+		element.refresh();
+		const canvas = element.querySelector('canvas');
+		const context = canvas.getContext('2d');
+		const heightAt = (fraction) => {
+			const x =
+				Math.floor((canvas.width * fraction) / element._barStride) *
+				element._barStride;
+			const pixels = context.getImageData(x, 0, 1, canvas.height).data;
+			let occupied = 0;
+			for (let i = 0; i < pixels.length; i += 4) {
+				if (pixels[i] < 128) occupied++;
+			}
+			return occupied / canvas.height;
+		};
+		return [heightAt(0.25), heightAt(0.75)];
 	});
+	expect(heights[0]).toBeGreaterThan(0.15);
+	expect(heights[0]).toBeLessThan(0.48);
+	expect(heights[1]).toBeGreaterThan(0.5);
+	expect(heights[1]).toBeLessThan(0.8);
 });
 
 test('keeps progress and audio usable when analysis fails, and retries', async ({

@@ -59,14 +59,14 @@ async function transaction(mode, action) {
 function validRecord(record) {
 	return (
 		record &&
-		record.version === 2 &&
+		record.version === 3 &&
 		Number.isFinite(record.duration) &&
 		record.duration > 0 &&
-		record.peaks instanceof Float32Array &&
-		record.peaks.length > 0 &&
-		record.peaks.length <= Math.ceil(record.duration * 200) &&
-		record.peaks.every(
-			(peak) => Number.isFinite(peak) && peak >= 0 && peak <= 1,
+		record.levels instanceof Float32Array &&
+		record.levels.length > 0 &&
+		record.levels.length <= Math.ceil(record.duration * 200) &&
+		record.levels.every(
+			(level) => Number.isFinite(level) && level >= 0 && level <= 1,
 		) &&
 		Number.isFinite(record.used) &&
 		Date.now() - record.used < retention
@@ -91,13 +91,13 @@ function remember(id, result) {
 	memory.delete(id);
 	memory.set(id, result);
 	let bytes = [...memory.values()].reduce(
-		(sum, item) => sum + item.waveform.peaks.byteLength,
+		(sum, item) => sum + item.waveform.levels.byteLength,
 		0,
 	);
 	for (const [key, value] of memory) {
 		if (bytes <= memoryLimit) break;
 		memory.delete(key);
-		bytes -= value.waveform.peaks.byteLength;
+		bytes -= value.waveform.levels.byteLength;
 	}
 }
 
@@ -209,7 +209,7 @@ export function loadWaveform(
 									...waveform,
 									id,
 									identity,
-									version: 2,
+									version: 3,
 									used: Date.now(),
 									etag: result.etag ?? null,
 									modified: result.modified ?? null,
