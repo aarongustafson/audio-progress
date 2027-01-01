@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/audio-progress",
 		"tagName": "audio-progress",
 		"registrationExport": "./define.js",
-		"version": "1.0.0"
+		"version": "1.1.0"
 	},
 	"styles": ".demo audio {\n\tmax-inline-size: 100%;\n}\n",
 	"publicFiles": [
@@ -253,8 +253,8 @@
 				{
 					"file": "registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n  import { AudioProgressElement } from 'https://esm.sh/@aarongustafson/audio-progress@1.0.0/audio-progress.js?bundle&target=es2022';\n\n  if (!customElements.get('audio-progress')) {\n    customElements.define('audio-progress', AudioProgressElement);\n  }\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { AudioProgressElement } from 'https://esm.sh/@aarongustafson/audio-progress@1.0.0/audio-progress.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('audio-progress')) {\n    customElements.define('audio-progress', AudioProgressElement);\n  }\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n  import { AudioProgressElement } from 'https://esm.sh/@aarongustafson/audio-progress@1.1.0/audio-progress.js?bundle&target=es2022';\n\n  if (!customElements.get('audio-progress')) {\n    customElements.define('audio-progress', AudioProgressElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { AudioProgressElement } from 'https://esm.sh/@aarongustafson/audio-progress@1.1.0/audio-progress.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('audio-progress')) {\n    customElements.define('audio-progress', AudioProgressElement);\n  }\n&lt;/script&gt;</mark>"
 				},
 				{
 					"file": "example.html",
